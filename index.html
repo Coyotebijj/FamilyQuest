@@ -921,6 +921,11 @@ body.kid .parent-only { display: none !important; }
 }
 
 [data-tab="shop"] strong { display: block; margin: 0.2rem 0 0.5rem; }
+#lockBtn { position: relative; }
+.lock-timer { position: absolute; right: -3px; bottom: -5px; background: var(--accent2); color: #000; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
+.lock-timer:empty { display: none; }
+.cards { margin-top: 0.7rem; }
 </style>
 </head>
 <body>
@@ -994,7 +999,7 @@ body.kid .parent-only { display: none !important; }
     <div class="header-actions">
       <span id="syncBadge" class="sync-badge" role="status"></span>
       <button class="btn btn-secondary" id="lockBtn" aria-label="Verrouiller ou déverrouiller">
-        <span class="icon" id="lockIcon">🔓</span><span class="lbl" id="lockLbl">Mode parent</span>
+        <span class="icon" id="lockIcon">🔓</span><span class="lbl" id="lockLbl">Mode parent</span><span class="lock-timer" id="lockTimer"></span>
       </button>
       <button class="btn btn-secondary parent-only" id="openSettingsBtn" aria-label="Paramètres">
         <span class="icon">⚙️</span><span class="lbl">Paramètres</span>
@@ -1121,7 +1126,7 @@ body.kid .parent-only { display: none !important; }
       </section>
 
       <!-- Statistiques mensuelles -->
-      <section class="card" data-tab="family">
+      <section class="card parent-only" data-tab="family">
         <div class="card-header">
           <h2>Statistiques mensuelles</h2>
           <span>Tâches, points, sanctions, récompenses</span>
@@ -1359,15 +1364,29 @@ function requireParent() {
   return false;
 }
 
-async function hashPin(pin) {
+const toHex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+// Le code n'est jamais stocké en clair : empreinte PBKDF2 (150 000 tours) + sel propre à la famille.
+async function hashPin(pin, salt) {
   const s = "fq|" + pin;
   if (window.crypto && crypto.subtle) {
-    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(s), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("fq-salt|" + (salt || "")), iterations: 150000 }, key, 256);
+    return "p2:" + toHex(bits);
   }
+  let h = 5381; for (const c of s + "|" + (salt || "")) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return "x2:" + h;
+}
+async function legacyHash(pin) {   // anciens codes (avant la v2), pour pouvoir les vérifier une dernière fois
+  const s = "fq|" + pin;
+  if (window.crypto && crypto.subtle) return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
   let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
   return "x" + h;
 }
+async function pinMatches(pin) {
+  if (/^(p2|x2):/.test(data.pin)) return (await hashPin(pin, data.pinSalt)) === data.pin;
+  return (await legacyHash(pin)) === data.pin;
+}
+const pinIsStrong = () => /^(p2|x2):/.test(data.pin || "") && data.pinLen >= 6;
 
 // ----- petites fenêtres centrées -----
 function dialog(html, bind) {
@@ -1395,24 +1414,34 @@ function askPin(title, cb, opts = {}) {
     if (c) c.onclick = () => { close(); opts.onCancel && opts.onCancel(); };
   });
 }
-let pinFails = 0, pinBlockUntil = 0;
+const PIN_KEY = "fqPinGuard";
+const pinGuard = () => { try { return Object.assign({ f: 0, u: 0, n: 0 }, JSON.parse(localStorage.getItem(PIN_KEY) || "{}")); } catch { return { f: 0, u: 0, n: 0 }; } };
+const savePinGuard = g => localStorage.setItem(PIN_KEY, JSON.stringify(g));
 function askPinVerify(title) {
   return new Promise(resolve => {
     if (!data.pin) { toast("Aucun code parent défini pour l'instant."); resolve(false); return; }
     askPin(title, async (v, close, err) => {
-      if (Date.now() < pinBlockUntil) { err("Trop d'essais, réessaie dans " + Math.ceil((pinBlockUntil - Date.now()) / 1000) + " s"); return; }
-      if ((await hashPin(v)) === data.pin) { pinFails = 0; close(); resolve(true); }
-      else { if (++pinFails >= 5) { pinBlockUntil = Date.now() + 60000; pinFails = 0; } err("Code incorrect"); }
+      const g = pinGuard(), wait = () => { const s = Math.ceil((g.u - Date.now()) / 1000); return s > 90 ? Math.ceil(s / 60) + " min" : s + " s"; };
+      if (Date.now() < g.u) { err("Trop d'essais, réessaie dans " + wait()); return; }
+      if (await pinMatches(v)) { savePinGuard({ f: 0, u: 0, n: 0 }); close(); resolve(true); }
+      else {
+        g.f++;
+        if (g.f >= 5) { g.u = Date.now() + [60, 300, 900][Math.min(g.n, 2)] * 1000; g.n++; g.f = 0; }
+        savePinGuard(g);
+        err(Date.now() < g.u ? "Trop d'essais, réessaie dans " + wait() : "Code incorrect · " + (5 - g.f) + " essai" + (5 - g.f > 1 ? "s" : "") + " restant" + (5 - g.f > 1 ? "s" : ""));
+      }
     }, { onCancel: () => resolve(false) });
   });
 }
 function createPin(done, noCancel) {
-  askPin("Crée ton code parent (4 à 8 chiffres)", (v, close, err) => {
-    if (!/^\d{4,8}$/.test(v)) { err("4 à 8 chiffres, rien d'autre."); return; }
+  askPin("Crée ton code parent (6 à 8 chiffres)", (v, close, err) => {
+    if (!/^\d{6,8}$/.test(v)) { err("6 à 8 chiffres, rien d'autre."); return; }
     close();
     askPin("Confirme le code", async (v2, close2, err2) => {
       if (v2 !== v) { err2("Les deux codes sont différents."); return; }
-      data.pin = await hashPin(v);
+      data.pinSalt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      data.pin = await hashPin(v, data.pinSalt);
+      data.pinLen = v.length;
       close2();
       saveData(data);
       toast("Code parent enregistré 🔑");
@@ -1510,12 +1539,24 @@ async function setupChild() {
 }
 async function startFlow() {
   if (!device.set) await roleChooser(); else await Sync.start();
-  if (isParent() && !data.pin) await new Promise(r => createPin(r, true));
+  if (isParent() && !pinIsStrong()) {
+    if (data.pin) toast("Pour plus de sécurité, choisis un nouveau code (6 chiffres minimum).");
+    await new Promise(r => createPin(r, true));
+  }
   if (isParent() && Sync.available() && !device.family) { device.family = genFamilyCode(); saveDevice(); await Sync.start(); await showFamilyCode(); }
   if (isParent() && (!data.members || !data.members.length)) showSetupWizard();
   checkMonth(); runRecurring(); applyRole(); maybeShowCongrats();
   if (device.set && !isParent() && data.members.length && !meValid()) chooseMe(() => applyRole());
 }
+
+function updateLockTimer() {
+  const el = document.getElementById("lockTimer"); if (!el) return;
+  const temp = isParent() && device.base !== "parent";
+  el.textContent = temp ? Math.max(1, Math.ceil((device.until - Date.now()) / 60000)) + " min" : "";
+  const lb = document.getElementById("lockBtn");
+  if (lb) lb.title = temp ? "Mode parent temporaire : se referme tout seul" : "";
+}
+setInterval(updateLockTimer, 15000);
 
 let roleTimer;
 function applyRole() {
@@ -1528,6 +1569,7 @@ function applyRole() {
   if (p && device.base !== "parent") roleTimer = setTimeout(applyRole, Math.max(1000, device.until - Date.now() + 300));
   if (!p) document.getElementById("settingsOverlay").classList.remove("active");
   buildTabbar(); setTab(currentTab, true);
+  updateLockTimer();
   renderAll();
 }
 
@@ -1785,7 +1827,8 @@ function taskCard(t, index, compact) {
   let actions;
   if (P) {
     actions = `<button class="btn btn-primary" onclick="toggleTaskDone(${index})">✅ Valider</button>` + (compact ? "" :
-      `<button class="btn btn-secondary" onclick="duplicateTask(${index})">Dupliquer</button>
+      `<button class="btn btn-secondary" onclick="editTask(${index})">✏️ Modifier</button>
+       <button class="btn btn-secondary" onclick="duplicateTask(${index})">Dupliquer</button>
        <button class="btn btn-danger" onclick="deleteTask(${index})">Supprimer</button>`);
   } else if (req) {
     actions = `<div class="req-state-pending item-wait">⏳ En attente de validation</div>`;
@@ -1795,11 +1838,50 @@ function taskCard(t, index, compact) {
   return `<div class="item"><div class="item-top"><div><div class="item-title">${esc(t.name)}</div>${sub}</div>${ptsChip(t.points)}</div><div class="item-actions">${actions}</div></div>`;
 }
 
+function validPts(v) { return v === 0.5 || (Number.isInteger(v) && v > 0); }
+function editDialog(title, fields, onSave) {
+  dialog(`<h3>${esc(title)}</h3>` + fields.map(f => `<input class="fq-field" data-f="${f.k}" ${f.num ? 'type="number" inputmode="decimal" min="0.5" step="0.5"' : 'type="text" maxlength="80"'} value="${esc(f.v)}" placeholder="${esc(f.label)}" aria-label="${esc(f.label)}">`).join("")
+    + `<div class="fq-err"></div><button class="btn btn-primary" data-ok>Enregistrer</button><button class="btn btn-secondary" data-cancel>Annuler</button>`, (box, close) => {
+    const err = box.querySelector(".fq-err");
+    box.querySelector("[data-cancel]").onclick = close;
+    box.querySelector("[data-ok]").onclick = () => {
+      const vals = {}; box.querySelectorAll("[data-f]").forEach(i => { vals[i.dataset.f] = i.value.trim(); });
+      const msg = onSave(vals);
+      if (msg) err.textContent = msg; else close();
+    };
+  });
+}
+function editTask(index) {
+  if (!requireParent()) return;
+  const t = data.tasks[index]; if (!t) return;
+  editDialog("Modifier la tâche", [{ k: "name", label: "Nom de la tâche", v: t.name }, { k: "pts", label: "Points", v: t.points, num: true }], v => {
+    const pts = parseFloat(v.pts);
+    if (!v.name) return "Donne un nom à la tâche.";
+    if (!validPts(pts)) return "Points : 0,5 ou un nombre entier.";
+    t.name = v.name; t.points = pts;
+    data.requests.filter(r => r.status === "pending" && r.kind === "task" && r.ref === t.id).forEach(r => { r.label = t.name; r.points = t.points; });
+    saveData(data); renderTasks(); renderRequests(); renderStats(); toast("Tâche modifiée ✏️");
+  });
+}
+function editReward(index) {
+  if (!requireParent()) return;
+  const r = data.rewards[index]; if (!r) return;
+  editDialog("Modifier la récompense", [{ k: "desc", label: "Description", v: r.desc }, { k: "pts", label: "Points requis", v: r.points, num: true }], v => {
+    const pts = parseFloat(v.pts);
+    if (!v.desc) return "Donne une description.";
+    if (!validPts(pts)) return "Points : 0,5 ou un nombre entier.";
+    r.desc = v.desc; r.points = pts;
+    data.requests.filter(q => q.status === "pending" && q.kind === "reward" && q.ref === r.id).forEach(q => { q.label = r.desc; q.points = r.points; });
+    saveData(data); renderRewards(); renderRequests(); toast("Récompense modifiée ✏️");
+  });
+}
+
 function rewardCard(r, index) {
   const P = isParent(), me = meValid() ? device.me : null, pts = me ? (data.points[me] || 0) : 0;
   let actions = "", sub = "";
   if (P) {
     actions = `<button class="btn btn-primary" onclick="buyReward(${index})">Acheter</button>
+      <button class="btn btn-secondary" onclick="editReward(${index})">✏️ Modifier</button>
       <button class="btn btn-danger" onclick="deleteReward(${index})">Supprimer</button>`;
   } else if (me && pendingReq("reward", r.id, me)) {
     actions = `<div class="req-state-pending item-wait">⏳ En attente d'accord</div>`;
@@ -1873,6 +1955,7 @@ function renderHome() {
     const n = data.requests.filter(r => r.status === "pending").length;
     hero.innerHTML = `<div class="hero-hello">${greeting()} 👋</div>
       <div class="hero-line">${n ? `<strong>${n}</strong> demande${plural(n)} à valider` : "Tout est à jour ✨"}</div>
+      ${device.base !== "parent" ? `<div class="item-sub">🔓 Mode parent temporaire : il se referme tout seul.</div>` : ""}
       <div class="item-sub">${data.tasks.length} tâche${plural(data.tasks.length)} en cours</div>`;
   } else if (me) {
     const pts = data.points[me] || 0;
@@ -1998,6 +2081,8 @@ function setTab(t, keepScroll) {
       history: [],
       requests: [],
       pin: "",
+      pinSalt: "",
+      pinLen: 0,
       _v: 0,
       heroes: [],
       month: mkey(new Date()),
@@ -2185,6 +2270,7 @@ function undoTask(t, person, iso, i) {
     }
 
     function spendReward(person, r) {
+      if (!requireParent()) return;
       data.points[person] = Math.max(0, (data.points[person] || 0) - r.points);
       updateStatsForReward(person);
       saveData(data);
@@ -2567,7 +2653,7 @@ function undoTask(t, person, iso, i) {
   if (!requireParent()) return;
       if (!confirm("Réinitialiser toutes les données (sauf les membres) ?")) return;
       data.requests.filter(r => r.status === "pending").forEach(r => closeRequest(r, "refused", "Réinitialisation"));
-      const pinCopy = data.pin, reqCopy = data.requests;
+      const pinCopy = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, reqCopy = data.requests;
       const membersCopy = structuredClone(data.members);
       const pointsCopy = structuredClone(data.points);
       const levelsCopy = structuredClone(data.levels), badgesCopy = structuredClone(data.badges);
@@ -2576,7 +2662,7 @@ function undoTask(t, person, iso, i) {
       data.points = pointsCopy;
       data.levels = levelsCopy;
       data.badges = badgesCopy;
-      data.pin = pinCopy; data.requests = reqCopy;
+      Object.assign(data, pinCopy); data.requests = reqCopy;
       saveData(data);
       renderAll();
       toast("Données réinitialisées (sauf membres).");
@@ -2604,9 +2690,9 @@ function undoTask(t, person, iso, i) {
       try {
         const imported = JSON.parse(raw);
         if (!imported || !Array.isArray(imported.members)) throw new Error("format");
-        const keepPin = data.pin, keepReq = data.requests;
+        const keepPin = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, keepReq = data.requests;
         data = Object.assign(structuredClone(defaultData), imported);
-        data.pin = keepPin || data.pin; data.requests = keepReq;
+        if (keepPin.pin) Object.assign(data, keepPin); data.requests = keepReq;
         data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
         saveData(data);
         renderAll();
@@ -2816,6 +2902,7 @@ function addMember() {
 }
 
 function finishSetup() {
+  if (!requireParent()) return;
   const clanName = document.getElementById("clan-name").value.trim();
 
   const finalMembers = wizardMembers.map(card => {

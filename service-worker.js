@@ -1,5 +1,5 @@
 // Incrémente cette version à chaque mise à jour de l'application
-const CACHE = "familiquest-v4";
+const CACHE = "familiquest-v5";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
