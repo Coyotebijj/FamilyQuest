@@ -1396,13 +1396,14 @@ function pickMember(title, cb) {
 // Pour l'activer : colle ici la configuration de ton projet Firebase (voir le guide).
 // Laisse vide = l'app reste locale, sur un seul téléphone.
 // (ces valeurs ne sont pas secrètes : elles identifient seulement ton projet ; la sécurité vient des règles Firestore)
-const FQ_FIREBASE = {
-  apiKey: "AIzaSyDV_yYn-0eeFBGDkirm8ODOL5309RilT5Y",
+const firebaseConfig = {
+  apiKey: "AIzaSyDV_yYn-OeeFBGDkirm8ODOL5309RilT5Y",
   authDomain: "familyquest-febb0.firebaseapp.com",
   projectId: "familyquest-febb0",
-  appId: "1:199506293716:web:7965d01f27d8ad456edc41"
+  storageBucket: "familyquest-febb0.firebasestorage.app",
+  messagingSenderId: "199506293716",
+  appId: "1:199506293716:web:0236c3f51c9f5e186edc41"
 };
-
 // ===== Rôles : parent / enfant (verrouillage par code) =====
 const DEV_KEY = "fqDevice";
 const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "" };
