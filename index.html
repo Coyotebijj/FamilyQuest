@@ -926,6 +926,30 @@ body.kid .parent-only { display: none !important; }
   font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
 .lock-timer:empty { display: none; }
 .cards { margin-top: 0.7rem; }
+.no-data { display: none !important; }
+.rank-pts { white-space: nowrap; }
+/* le message ne bloque plus les boutons placés derrière lui (seul « Annuler » reste cliquable) */
+.toast, .toast.show { pointer-events: none; }
+.toast.show button { pointer-events: auto; }
+.seg { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.5rem 0; }
+.seg:empty { display: none; }
+.seg button { flex: 1 1 auto; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+  background: #1a1a24; color: var(--text); font-size: 0.92rem; cursor: pointer; }
+.seg button.on { background: rgba(57, 255, 20, 0.12); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.stats-h { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 175px; margin-top: 0.4rem; }
+.bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar-wrap { width: 100%; height: 110px; display: flex; align-items: flex-end; }
+.bar { width: 100%; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 6px 6px 0 0; min-height: 2px; }
+.bar-val { font-size: 0.82rem; min-height: 1.2em; }
+.bar-lab { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+.bar-col.now .bar-lab { color: var(--accent); font-weight: 700; }
+.dash-row { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid #222233; }
+.dash-row > strong { text-align: right; }
+.dash-top { margin-top: 0.3rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 0.5rem; text-align: center; }
+.dash-grid b { display: block; font-size: 1.1rem; }
+.dash-grid small { font-size: 0.8rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1024,13 +1048,18 @@ body.kid .parent-only { display: none !important; }
         <div id="requestsList"></div>
       </section>
 
+      <section class="card home-only no-data" data-tab="home" id="homeMissionsCard">
+        <div class="card-header"><h2>Missions du jour</h2><span id="homeMissionsSub"></span></div>
+        <div id="homeMissions"></div>
+      </section>
+
       <section class="card home-only" data-tab="home">
         <div class="card-header"><h2>Tâches du jour</h2><span id="homeTasksSub"></span></div>
         <div class="cards" id="homeTasks"></div>
       </section>
 
       <section class="card home-only" data-tab="home">
-        <div class="card-header"><h2>Classement familial</h2><span>Points du moment</span></div>
+        <div class="card-header"><h2>Classement familial</h2><span>XP gagnée</span></div>
         <div id="homeRank"></div>
       </section>
 
@@ -1061,12 +1090,14 @@ body.kid .parent-only { display: none !important; }
         </div>
         <div class="cards" id="tasksList"></div>
       </section>
-<section class="card" data-tab="tasks">
+<section class="card" data-tab="tasks" id="historyCard">
   <div class="card-header">
-    <h2>Historique des tâches</h2>
-    <span>Tâches terminées récemment</span>
+    <h2>Historique des validations</h2>
+    <span>Tâches, bonus, récompenses, refus</span>
   </div>
+  <div class="seg" id="historyFilter"></div>
   <div class="cards" id="historyList"></div>
+  <button class="btn btn-secondary more-btn no-data" id="historyMore">Voir plus</button>
 </section>
 
       <!-- Récompenses & sanctions -->
@@ -1125,14 +1156,21 @@ body.kid .parent-only { display: none !important; }
         </div>
       </section>
 
-      <!-- Statistiques mensuelles -->
-      <section class="card parent-only" data-tab="family">
+      <!-- Statistiques -->
+      <section class="card" data-tab="family" id="statsCard">
         <div class="card-header">
-          <h2>Statistiques mensuelles</h2>
-          <span>Tâches, points, sanctions, récompenses</span>
+          <h2>Statistiques</h2>
+          <span id="statsPeriodLabel"></span>
         </div>
-        <div class="stats-row" id="statsRow">
-          <!-- Rempli par JS -->
+        <div class="seg" id="statsSeg"></div>
+        <h3 class="stats-h">🏆 Classement</h3>
+        <div id="statsRank"></div>
+        <h3 class="stats-h" id="statsChartTitle">📈 XP gagnée par semaine</h3>
+        <div class="seg parent-only" id="statsChildPick"></div>
+        <div class="chart" id="statsChart"></div>
+        <div class="parent-only" id="statsDash">
+          <h3 class="stats-h">📊 Tableau de bord parent</h3>
+          <div id="statsDashBody"></div>
         </div>
       </section>
     </div>
@@ -1167,6 +1205,10 @@ body.kid .parent-only { display: none !important; }
           <button class="settings-nav-btn" data-section="importExportSection">
             <span class="icon">📦</span>
             <span>Import / Export</span>
+          </button>
+          <button class="settings-nav-btn" data-section="missionsSection">
+            <span class="icon">🎯</span>
+            <span>Missions du jour</span>
           </button>
           <button class="settings-nav-btn" data-section="securitySection">
             <span class="icon">🔐</span>
@@ -1228,14 +1270,33 @@ body.kid .parent-only { display: none !important; }
           </div>
         </div>
 
+        <!-- Missions quotidiennes -->
+        <div class="settings-section" id="missionsSection">
+          <h3>Missions quotidiennes</h3>
+          <p>Chaque matin, chaque enfant reçoit ces missions. Celles qui ne sont pas faites disparaissent le lendemain. Quand un enfant a validé toutes ses missions du jour, il gagne +5 XP de bonus.</p>
+          <div class="settings-inline-inputs">
+            <input type="text" id="missionNameInput" placeholder="Nom de la mission" maxlength="80" />
+            <input type="number" id="missionPointsInput" placeholder="Points" min="0.5" step="0.5" />
+            <button class="btn btn-primary" id="addMissionBtn">+ Ajouter une mission</button>
+          </div>
+          <div class="settings-list" id="settingsMissionsList"></div>
+          <div style="margin-top:0.6rem;"><button class="btn btn-secondary" id="addExampleMissionsBtn">✨ Ajouter les missions d'exemple</button></div>
+        </div>
+
         <!-- Niveaux & badges -->
         <div class="settings-section" id="levelsSection">
           <h3>Niveaux, XP & badges</h3>
-          <p>Chaque point gagné est de l'XP. Modifie ici les paliers de points, les titres de niveau et les badges : les changements s'appliquent tout de suite.</p>
-          <h3 style="margin-top:1rem;font-size:0.9rem;">Niveaux (points minimum · titre)</h3>
+          <p>Chaque tâche validée rapporte de l'XP (autant que de points). L'XP ne baisse jamais : dépenser des points dans la boutique ne fait pas perdre de niveau. Il y a 50 niveaux ; les titres s'affichent à partir du niveau choisi.</p>
+          <div class="settings-inline-inputs">
+            <label class="settings-item-meta" for="xpBaseInput">XP pour passer du niveau 1 au niveau 2</label>
+            <input type="number" id="xpBaseInput" min="1" max="100" step="1" />
+            <label class="settings-item-meta" for="xpStepInput">XP en plus à chaque niveau suivant</label>
+            <input type="number" id="xpStepInput" min="0" max="20" step="0.1" />
+          </div>
+          <h3 style="margin-top:1rem;font-size:0.9rem;">Titres (niveau de départ · titre)</h3>
           <div class="settings-list" id="settingsLevelsInfo"></div>
           <div class="settings-inline-inputs"><button class="btn btn-secondary" id="addLevelBtn">+ Ajouter un niveau</button></div>
-          <h3 style="margin-top:1.2rem;font-size:0.9rem;">Badges (points minimum · nom)</h3>
+          <h3 style="margin-top:1.2rem;font-size:0.9rem;">Badges (XP minimum · nom)</h3>
           <div class="settings-list" id="settingsBadgesInfo"></div>
           <div class="settings-inline-inputs"><button class="btn btn-secondary" id="addBadgeBtn">+ Ajouter un badge</button></div>
         </div>
@@ -1306,7 +1367,7 @@ function toast(msg, label, fn) {
     b.onclick = () => { el.classList.remove("show"); fn(); };
     el.appendChild(b);
   }
-  el.style.pointerEvents = label ? "auto" : "none";
+  el.style.pointerEvents = "";
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), label ? 7000 : 2600);
@@ -1571,6 +1632,347 @@ function applyRole() {
   buildTabbar(); setTab(currentTab, true);
   updateLockTimer();
   renderAll();
+  notifyRequests();
+  notifyProgress();
+}
+
+// ===== Phase 6 : statistiques avancées =====
+let statsPeriod = "week", statsChild = "", historyFilter = "", historyLimit = 30;
+const PERIODS = [["week", "Semaine"], ["month", "Mois"], ["all", "Total"]];
+const segHtml = (items, cur, attr) => items.map(([k, l]) => `<button class="${k === cur ? "on" : ""}" data-${attr}="${esc(k)}">${esc(l)}</button>`).join("");
+const xpOfH = h => (h.xp !== undefined ? h.xp : h.points) || 0;
+const fmtDate = iso => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }   // lundi 00:00
+function inPeriod(iso, period) {
+  if (period === "all") return true;
+  const t = new Date(iso || ""); if (isNaN(t)) return false;
+  const now = new Date();
+  if (period === "month") return mkey(t) === mkey(now);
+  const ws = weekStart(now), we = new Date(ws); we.setDate(we.getDate() + 7);
+  return t >= ws && t < we;
+}
+// Chiffres par membre sur une période : XP, tâches, jours parfaits, récompenses, sanctions, demandes validées/refusées
+function periodStats(period) {
+  const S = {};
+  data.members.forEach(m => { S[m.name] = { xp: 0, tasks: 0, bonus: 0, rewards: 0, penalties: 0, ok: 0, refused: 0 }; });
+  data.history.forEach(h => { const s = S[h.person]; if (!s || !inPeriod(h.iso, period)) return; s.xp += xpOfH(h); if (h.bonus) s.bonus++; else s.tasks++; });
+  data.rewardLog.forEach(r => { const s = S[r.person]; if (s && inPeriod(r.iso, period)) s.rewards++; });
+  data.penalties.forEach(p => { const s = S[p.person]; if (s && (period === "all" || (p.iso && inPeriod(p.iso, period)))) s.penalties++; });
+  data.requests.forEach(r => { const s = S[r.person]; if (!s || !r.doneIso || !inPeriod(r.doneIso, period)) return; if (r.status === "approved") s.ok++; else if (r.status === "refused") s.refused++; });
+  return S;
+}
+const topOf = (obj, n) => Object.entries(obj).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);
+
+function renderStats() {
+  const seg = document.getElementById("statsSeg");
+  if (!seg) return;
+  const P = isParent(), me = meValid() ? device.me : null, now = new Date(), ws = weekStart(now);
+  seg.innerHTML = segHtml(PERIODS, statsPeriod, "p");
+  document.getElementById("statsPeriodLabel").textContent = statsPeriod === "week"
+    ? "Semaine du " + ws.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })
+    : statsPeriod === "month" ? monthLabel(mkey(now)) : "Depuis le début";
+  const S = periodStats(statsPeriod);
+  const pool = data.members.filter(m => m.role === "child"), list = pool.length ? pool : data.members, names = list.map(m => m.name);
+
+  // classement
+  const rows = list.map(m => ({ m, s: S[m.name] })).sort((a, b) => b.s.xp - a.s.xp || b.s.tasks - a.s.tasks);
+  const max = Math.max(...rows.map(r => r.s.xp), 1), last = data.heroes[data.heroes.length - 1];
+  document.getElementById("statsRank").innerHTML = (rows.some(r => r.s.xp > 0) ? rows.map((r, i) => {
+    const mine = !P && r.m.name === me;
+    return `<div class="rank-row${mine ? " me" : ""}"><span class="rank-medal">${r.s.xp > 0 ? (["🥇", "🥈", "🥉"][i] || i + 1) : "▫️"}</span>${avatarOf(r.m)}
+      <div class="rank-main"><div class="rank-name">${esc(r.m.name)}${mine ? " (toi)" : ""}</div><div class="xp"><i style="width:${Math.round(r.s.xp / max * 100)}%"></i></div>
+      <div class="item-sub">${r.s.tasks} tâche${plural(r.s.tasks)} terminée${plural(r.s.tasks)}</div></div><strong class="rank-pts">${fmtN(r.s.xp)} XP</strong></div>`;
+  }).join("") : emptyMsg("Pas encore d'XP sur cette période."))
+    + (last ? `<div class="item-sub" style="margin-top:.5rem">🏅 Héros de ${esc(last.label)} : ${esc(last.names.join(" & "))}</div>` : "");
+
+  // XP gagnée par semaine (8 dernières semaines)
+  document.getElementById("statsChildPick").innerHTML = P ? segHtml([["", "Tous"], ...names.map(n => [n, n])], statsChild, "c") : "";
+  const who = P ? statsChild : (me || "");
+  const weeks = []; for (let i = 7; i >= 0; i--) { const d = new Date(ws); d.setDate(d.getDate() - 7 * i); weeks.push(d); }
+  const vals = weeks.map(d => {
+    const e = new Date(d); e.setDate(e.getDate() + 7); let sum = 0;
+    data.history.forEach(h => { const t = new Date(h.iso || ""); if (isNaN(t) || t < d || t >= e) return; if (who ? h.person === who : names.includes(h.person)) sum += xpOfH(h); });
+    return sum;
+  });
+  const vmax = Math.max(...vals, 1);
+  document.getElementById("statsChartTitle").textContent = "📈 XP gagnée par semaine" + (who ? " · " + who : "");
+  document.getElementById("statsChart").innerHTML = weeks.map((d, i) =>
+    `<div class="bar-col${i === 7 ? " now" : ""}"><div class="bar-val">${vals[i] ? fmtN(vals[i]) : ""}</div><div class="bar-wrap"><div class="bar" style="height:${Math.round(vals[i] / vmax * 100)}%"></div></div><div class="bar-lab">${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</div></div>`).join("");
+
+  // tableau de bord parent
+  const dash = document.getElementById("statsDashBody");
+  if (!P) { dash.innerHTML = ""; return; }
+  const ks = list.map(m => ({ m, s: S[m.name] }));
+  const active = [...ks].sort((a, b) => b.s.tasks - a.s.tasks || b.s.xp - a.s.xp)[0];
+  const tc = {}; data.history.forEach(h => { if (!h.bonus && S[h.person] && inPeriod(h.iso, statsPeriod)) tc[h.name] = (tc[h.name] || 0) + 1; });
+  const rc = {}; data.rewardLog.forEach(r => { if (S[r.person] && inPeriod(r.iso, statsPeriod)) rc[r.reward] = (rc[r.reward] || 0) + 1; });
+  const topT = topOf(tc, 5), topR = topOf(rc, 1)[0];
+  const rate = s => { const d = s.ok + s.refused; return d ? Math.round(s.ok / d * 100) + " %" : "—"; };
+  dash.innerHTML = `
+    <div class="dash-row"><span>🔥 Enfant le plus actif</span><strong>${active && active.s.tasks ? esc(active.m.name) + " · " + active.s.tasks + " tâche" + plural(active.s.tasks) : "—"}</strong></div>
+    <div class="dash-row"><span>🎁 Récompense la plus utilisée</span><strong>${topR ? esc(topR[0]) + " · " + topR[1] + " fois" : "—"}</strong></div>
+    <div class="dash-row" style="display:block"><span>✅ Tâches les plus réalisées</span><div class="dash-top">${topT.length ? topT.map(([n, c]) => `<div>${esc(n)} <strong>×${c}</strong></div>`).join("") : "<div>—</div>"}</div></div>`
+    + ks.map(({ m, s }) => `<div class="item" style="margin-top:.6rem"><div class="item-top"><div class="who">${avatarOf(m)}<div class="item-title">${esc(m.name)}</div></div><span class="pts">${fmtN(s.xp)} XP</span></div>
+      <div class="dash-grid"><div><b>${s.tasks}</b><small>tâche${plural(s.tasks)}</small></div><div><b>${rate(s)}</b><small>validées${s.ok + s.refused ? " " + s.ok + "/" + (s.ok + s.refused) : ""}</small></div>
+      <div><b>${s.rewards}</b><small>récompense${plural(s.rewards)}</small></div><div><b>${s.penalties}</b><small>sanction${plural(s.penalties)}</small></div><div><b>${s.bonus}</b><small>🌟 parfaits</small></div></div></div>`).join("");
+}
+
+// ----- historique des validations -----
+function historyEvents() {
+  const ev = [];
+  data.history.forEach(h => { if (h.iso) ev.push({ t: h.iso, kind: h.bonus ? "bonus" : "task", person: h.person, label: h.name, val: h.bonus ? "+" + h.xp + " XP" : "+" + fmtN(h.points) + " pt" + plural(h.points) }); });
+  data.rewardLog.forEach(r => ev.push({ t: r.iso, kind: "reward", person: r.person, label: r.reward, val: "−" + fmtN(r.points) + " pt" + plural(r.points) }));
+  data.requests.forEach(r => { if (r.status === "refused" && r.doneIso) ev.push({ t: r.doneIso, kind: "refused", person: r.person, label: r.label, val: "refusée" + (r.note ? " · " + r.note : "") }); });
+  data.penalties.forEach(p => { if (p.iso) ev.push({ t: p.iso, kind: "penalty", person: p.person, label: p.reason, val: "−" + fmtN(p.points) + " pt" + plural(p.points) }); });
+  return ev.sort((a, b) => (a.t < b.t ? 1 : -1));
+}
+const EV_ICON = { task: "✅", bonus: "🌟", reward: "🎁", refused: "❌", penalty: "⚠️" };
+function renderHistory() {
+  const box = document.getElementById("historyList");
+  if (!box) return;
+  const P = isParent(), me = meValid() ? device.me : null;
+  document.getElementById("historyFilter").innerHTML = P ? segHtml([["", "Tous"], ...data.members.filter(m => m.role === "child").map(m => [m.name, m.name])], historyFilter, "f") : "";
+  const ev = historyEvents().filter(e => P ? (!historyFilter || e.person === historyFilter) : (e.person === me && e.kind !== "penalty"));
+  const shown = ev.slice(0, historyLimit);
+  box.innerHTML = shown.length ? shown.map(e =>
+    `<div class="item row"><div><div class="item-title">${EV_ICON[e.kind]} ${esc(e.label)}</div><div class="item-sub">${esc(e.person)} · ${esc(fmtDate(e.t))}</div></div><span class="pts${e.kind === "refused" || e.kind === "penalty" || e.kind === "reward" ? " minus" : ""}">${esc(e.val)}</span></div>`).join("")
+    : emptyMsg("Rien pour l'instant.");
+  const more = document.getElementById("historyMore");
+  more.classList.toggle("no-data", ev.length <= shown.length);
+  more.textContent = "Voir plus (" + (ev.length - shown.length) + ")";
+}
+
+// ===== Phase 5 : gamification (XP, niveaux 1 à 50, badges, missions quotidiennes) =====
+const MAX_LEVEL = 50;
+const DAILY_BONUS_XP = 5;
+const DEFAULT_LEVELS = [
+  { min: 1, title: "Débutant" }, { min: 5, title: "Apprenti du foyer" }, { min: 10, title: "Super aide" },
+  { min: 20, title: "Pilier du foyer" }, { min: 30, title: "Héros du foyer" }, { min: 45, title: "Légende du foyer" }
+];
+const DEFAULT_BADGES = [
+  { min: 20, name: "Ranger débutant" }, { min: 100, name: "Super assistant" },
+  { min: 400, name: "Maître du ménage" }, { min: 1200, name: "Héros familial" }
+];
+const fmtN = n => Math.round(n * 10) / 10;
+const xpOf = name => (data.xp && data.xp[name]) || 0;
+// XP nécessaire pour passer du niveau n au niveau n+1 (réglable dans les paramètres)
+const xpNeed = n => Math.max(1, Math.round((data.xpBase || 8) + (data.xpStep ?? 1.6) * (n - 1)));
+function levelInfo(xp) {
+  let lvl = 1, rest = Math.max(0, xp);
+  while (lvl < MAX_LEVEL && rest >= xpNeed(lvl)) { rest -= xpNeed(lvl); lvl++; }
+  const max = lvl >= MAX_LEVEL, need = max ? 0 : xpNeed(lvl);
+  return { level: lvl, into: rest, need, max, pct: max ? 100 : Math.floor(rest / need * 100), title: titleFor(lvl) };
+}
+function titleFor(lvl) {
+  const L = [...data.levels].sort((a, b) => a.min - b.min);
+  let t = L[0] ? L[0].title : "";
+  L.forEach(l => { if (lvl >= l.min) t = l.title; });
+  return t;
+}
+const levelAtXp = xp => levelInfo(xp).level;
+function levelCell(xp) {
+  const L = levelInfo(xp);
+  const txt = L.max ? "Niveau max 🏆" : fmtN(L.into) + " / " + L.need + " XP";
+  return `<div class="lvl"><span class="badge badge-level">Niveau ${L.level} · ${esc(L.title)}</span><div class="xp"><i style="width:${L.pct}%"></i></div><small>${txt}</small></div>`;
+}
+function nextBadge(xp) {
+  const b = [...data.badges].sort((a, c) => a.min - c.min).find(x => x.min > xp);
+  return b ? `🏅 Prochain badge : ${esc(b.name)} (encore ${fmtN(b.min - xp)} XP)` : "";
+}
+// Anciennes données (avant la phase 5) : les points gagnés deviennent de l'XP, les paliers deviennent des niveaux
+function migrateV5() {
+  let ch = false;
+  if (!data.xp || typeof data.xp !== "object") {
+    data.xp = {};
+    const sums = {};
+    (data.history || []).forEach(h => { sums[h.person] = (sums[h.person] || 0) + (h.points || 0); });
+    (data.members || []).forEach(m => { data.xp[m.name] = Math.max(data.points[m.name] || 0, sums[m.name] || 0); });
+    ch = true;
+  }
+  if (!data.levelsV5) {
+    const oldL = JSON.stringify(data.levels.map(l => [l.min, l.title]));
+    if (oldL === JSON.stringify([[0, "Débutant"], [10, "Apprenti du foyer"], [25, "Super aide"], [40, "Pilier du foyer"], [60, "Héros du foyer"]])) data.levels = structuredClone(DEFAULT_LEVELS);
+    else data.levels = data.levels.map(l => ({ ...l, min: Math.max(1, levelAtXp(l.min)) }));
+    data.levels.sort((a, b) => a.min - b.min);
+    if (data.levels[0]) data.levels[0].min = 1;
+    const oldB = JSON.stringify(data.badges.map(b => [b.min, b.name]));
+    if (oldB === JSON.stringify([[10, "Assidu"], [25, "Fiable"], [40, "Exemplaire"], [60, "Héros"]])) data.badges = structuredClone(DEFAULT_BADGES);
+    data.levelsV5 = true; ch = true;
+  }
+  ["missions", "rewardLog"].forEach(k => { if (!Array.isArray(data[k])) { data[k] = []; ch = true; } });
+  ["missionDone", "bonusDay"].forEach(k => { if (!data[k] || typeof data[k] !== "object") { data[k] = {}; ch = true; } });
+  return ch;
+}
+
+// ----- missions quotidiennes -----
+function missionProgress(person, day) {
+  const left = data.tasks.filter(t => t.mission && t.for === person && t.day === day).length;
+  const done = Object.keys(data.missionDone).filter(k => k.startsWith(day + "|" + person + "|")).length;
+  return { left, done, total: left + done };
+}
+// Chaque jour, une mission par enfant (celles non faites la veille disparaissent, sauf si une validation est en attente)
+function runMissions() {
+  if (!isParent()) return;
+  const today = dkey(new Date());
+  let ch = false;
+  const before = data.tasks.length;
+  data.tasks = data.tasks.filter(t => !(t.mission && t.day && t.day < today && !pendingReq("task", t.id)));
+  if (data.tasks.length !== before) ch = true;
+  Object.keys(data.missionDone).forEach(k => { if (k.split("|")[0] < today) { delete data.missionDone[k]; ch = true; } });
+  data.members.filter(m => m.role === "child").forEach(k => data.missions.forEach(ms => {
+    if (data.tasks.some(t => t.mission && t.day === today && t.for === k.name && t.mid === ms.id)) return;
+    if (data.missionDone[today + "|" + k.name + "|" + ms.id]) return;
+    data.tasks.push({ name: ms.name, points: ms.points, done: false, mission: true, mid: ms.id, for: k.name, day: today });
+    ch = true;
+  }));
+  if (ch) saveData(data);
+}
+// +5 XP quand toutes les missions du jour d'un enfant sont validées
+function awardDailyBonus(person, day) {
+  if (!requireParent()) return false;
+  if (!day || data.bonusDay[person] === day) return false;
+  const p = missionProgress(person, day);
+  if (p.left > 0 || p.done === 0) return false;
+  data.xp[person] = xpOf(person) + DAILY_BONUS_XP;
+  data.history.push({ name: "🌟 Bonus missions du jour", person, points: 0, xp: DAILY_BONUS_XP, bonus: true, iso: new Date().toISOString(),
+    date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) });
+  data.bonusDay[person] = day;
+  return true;
+}
+function undoDailyBonus(person, day) {
+  if (!requireParent()) return;
+  if (data.bonusDay[person] !== day) return;
+  data.xp[person] = Math.max(0, xpOf(person) - DAILY_BONUS_XP);
+  for (let i = data.history.length - 1; i >= 0; i--) { const h = data.history[i]; if (h.bonus && h.person === person) { data.history.splice(i, 1); break; } }
+  delete data.bonusDay[person];
+}
+function renderHomeMissions() {
+  const card = document.getElementById("homeMissionsCard"), box = document.getElementById("homeMissions");
+  if (!card) return;
+  const P = isParent(), me = meValid() ? device.me : null, today = dkey(new Date());
+  if (!data.missions.length || (!P && !me)) { card.classList.add("no-data"); return; }
+  card.classList.remove("no-data");
+  const sub = document.getElementById("homeMissionsSub");
+  if (P) {
+    const kids = data.members.filter(m => m.role === "child");
+    sub.textContent = "Bonus +" + DAILY_BONUS_XP + " XP";
+    box.innerHTML = kids.length ? kids.map(k => {
+      const mp = missionProgress(k.name, today), pct = mp.total ? Math.round(mp.done / mp.total * 100) : 0;
+      return `<div class="rank-row">${avatarOf(k)}<div class="rank-main"><div class="rank-name">${esc(k.name)} · ${mp.done}/${mp.total}</div><div class="xp"><i style="width:${pct}%"></i></div></div><strong>${data.bonusDay[k.name] === today ? "🌟" : ""}</strong></div>`;
+    }).join("") : emptyMsg("Aucun enfant dans la famille.");
+    return;
+  }
+  const mp = missionProgress(me, today), pct = mp.total ? Math.round(mp.done / mp.total * 100) : 0;
+  sub.textContent = mp.done + "/" + mp.total;
+  const mine = data.tasks.map((t, i) => ({ t, i })).filter(x => x.t.mission && x.t.for === me && x.t.day === today);
+  const got = data.bonusDay[me] === today;
+  box.innerHTML = mp.total === 0 ? emptyMsg("Pas de mission aujourd'hui.") :
+    `<div class="xp"><i style="width:${pct}%"></i></div>
+     <div class="item-sub" style="margin:.4rem 0 .6rem">${got ? "🌟 Bonus du jour gagné : +" + DAILY_BONUS_XP + " XP !" : "🌟 Termine toutes tes missions : +" + DAILY_BONUS_XP + " XP bonus"}</div>
+     <div class="cards">${mine.map(x => taskCard(x.t, x.i, true)).join("") || emptyMsg("Bravo, toutes tes missions sont faites ! 🎉")}</div>`;
+}
+function visibleTasks() {
+  const me = meValid() ? device.me : null;
+  return data.tasks.map((t, i) => ({ t, i })).filter(x => isParent() || !x.t.for || x.t.for === me)
+    .sort((a, b) => (b.t.mission ? 1 : 0) - (a.t.mission ? 1 : 0));
+}
+// Niveau gagné / badge débloqué : l'enfant le voit, même si le parent a validé pendant son absence
+function notifyProgress() {
+  if (!device.set || isParent() || !meValid()) return;
+  const xp = xpOf(device.me), L = levelInfo(xp), bd = data.badges.filter(b => xp >= b.min).map(b => b.name);
+  const key = "fqProg:" + device.me;
+  let st = null; try { st = JSON.parse(localStorage.getItem(key)); } catch { }
+  localStorage.setItem(key, JSON.stringify({ lv: L.level, bd }));
+  if (!st) return;
+  const msgs = [];
+  if (L.level > st.lv) msgs.push("🆙 Niveau " + L.level + " ! " + L.title);
+  bd.filter(n => !st.bd.includes(n)).forEach(n => msgs.push("🏅 Nouveau badge : " + n));
+  const base = document.querySelector(".reward-animation") ? 1400 : 0;
+  msgs.forEach((m, i) => setTimeout(() => showRewardAnimation(m), base + i * 1500));
+}
+
+// ----- réglages : missions et courbe d'XP -----
+function renderSettingsMissions() {
+  const list = document.getElementById("settingsMissionsList");
+  if (!list) return;
+  list.innerHTML = data.missions.length ? data.missions.map((m, i) =>
+    `<div class="settings-item"><div class="settings-item-main"><div><div><strong>${esc(m.name)}</strong></div><div class="settings-item-meta">${m.points} pt${plural(m.points)} · pour chaque enfant, chaque jour</div></div></div>
+     <div class="settings-actions"><button class="btn btn-secondary" onclick="editMission(${i})">Modifier</button><button class="btn btn-danger" onclick="deleteMission(${i})">Supprimer</button></div></div>`
+  ).join("") : '<div class="settings-item-meta">Aucune mission pour le moment.</div>';
+}
+function afterMissionChange() { runMissions(); saveData(data); renderSettingsMissions(); renderTasks(); renderHome(); }
+function addMission() {
+  if (!requireParent()) return;
+  const name = document.getElementById("missionNameInput").value.trim(), pts = parseFloat(document.getElementById("missionPointsInput").value);
+  if (!name || !validPts(pts)) { toast("Il faut un nom et des points (0,5 ou un nombre entier)."); return; }
+  data.missions.push({ id: uid(), name, points: pts });
+  document.getElementById("missionNameInput").value = ""; document.getElementById("missionPointsInput").value = "";
+  afterMissionChange();
+}
+function addExampleMissions() {
+  if (!requireParent()) return;
+  ["Ranger sa chambre", "Mettre la table", "Préparer son sac"].forEach(n => { if (!data.missions.some(m => m.name === n)) data.missions.push({ id: uid(), name: n, points: 1 }); });
+  afterMissionChange();
+  toast("Missions d'exemple ajoutées 🎯");
+}
+function editMission(i) {
+  if (!requireParent()) return;
+  const m = data.missions[i]; if (!m) return;
+  editDialog("Modifier la mission", [{ k: "name", label: "Nom de la mission", v: m.name }, { k: "pts", label: "Points", v: m.points, num: true }], v => {
+    const pts = parseFloat(v.pts);
+    if (!v.name) return "Donne un nom à la mission.";
+    if (!validPts(pts)) return "Points : 0,5 ou un nombre entier.";
+    m.name = v.name; m.points = pts;
+    data.tasks.filter(t => t.mission && t.mid === m.id).forEach(t => { t.name = m.name; t.points = m.points; });
+    afterMissionChange();
+  });
+}
+function deleteMission(i) {
+  if (!requireParent()) return;
+  const m = data.missions[i]; if (!m) return;
+  data.tasks.filter(t => t.mission && t.mid === m.id).forEach(t => cancelRequestsFor("task", t.id, "Mission supprimée"));
+  data.tasks = data.tasks.filter(t => !(t.mission && t.mid === m.id));
+  data.missions.splice(i, 1);
+  afterMissionChange();
+}
+function setXpCurve() {
+  if (!requireParent()) return;
+  const b = parseFloat(document.getElementById("xpBaseInput").value), s = parseFloat(document.getElementById("xpStepInput").value);
+  if (!(b >= 1 && b <= 100) || !(s >= 0 && s <= 20)) { toast("XP du niveau 2 : 1 à 100 · augmentation : 0 à 20."); renderSettingsLevelsInfo(); return; }
+  data.xpBase = b; data.xpStep = s;
+  saveData(data); renderSettingsLevelsInfo(); renderFamily();
+}
+
+// ===== Phase 3 : notifications visuelles des demandes =====
+// Le parent est prévenu d'une nouvelle demande ; l'enfant voit sa validation (ou son refus), même s'il avait fermé l'app.
+const SEEN_KEY = "fqSeenReq";
+function notifyRequests() {
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN_KEY)); } catch { }
+  const first = !Array.isArray(seen);
+  const set = new Set(first ? [] : seen);
+  const fresh = data.requests.filter(r => !set.has(r.id + ":" + r.status));
+  data.requests.forEach(r => set.add(r.id + ":" + r.status));
+  localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-400)));
+  if (first || !device.set || !fresh.length) return;
+  if (isParent()) {
+    const news = fresh.filter(r => r.status === "pending");
+    if (news.length) toast(news.length === 1 ? "🔔 " + news[0].person + " : " + news[0].label : "🔔 " + news.length + " nouvelles demandes à valider");
+    return;
+  }
+  if (!meValid()) return;
+  const mine = fresh.filter(r => r.person === device.me);
+  const ok = mine.filter(r => r.status === "approved"), no = mine.filter(r => r.status === "refused");
+  if (ok.length) {
+    const pts = ok.filter(r => r.kind === "task").reduce((s, r) => s + r.points, 0);
+    const txt = ok.length > 1 ? "🎉 " + ok.length + " demandes validées !" + (pts ? " +" + pts + " pt" + plural(pts) : "")
+      : ok[0].kind === "task" ? "🎉 +" + ok[0].points + " pt" + plural(ok[0].points) + " : " + ok[0].label : "🎁 Accordé : " + ok[0].label + " !";
+    showRewardAnimation(txt);
+  }
+  if (no.length) {
+    const msg = no.length > 1 ? "❌ " + no.length + " demandes refusées" : "❌ " + no[0].label + " : refusée" + (no[0].note ? " (" + no[0].note + ")" : "");
+    setTimeout(() => toast(msg), ok.length ? 1500 : 0);
+  }
 }
 
 // ===== Demandes des enfants (« j'ai fait » / « j'achète ») =====
@@ -1588,6 +1990,7 @@ function askTask(id) {
   if (isParent()) return;
   needMe(() => {
     const t = data.tasks.find(x => x.id === id); if (!t) return;
+    if (t.for && t.for !== device.me) return;
     if (pendingReq("task", id)) { toast("Cette tâche attend déjà une validation."); return; }
     addRequest({ kind: "task", person: device.me, label: t.name, points: t.points, ref: id });
   });
@@ -1775,6 +2178,7 @@ const Sync = {
     data.requests = merged;
     persistLocal();
     renderRequests(); renderTasks(); renderRewards();
+    notifyRequests();
   },
   schedulePush(force) { clearTimeout(this.pushTimer); this.pushTimer = setTimeout(() => this.push(), force ? 50 : 700); },
   async push() {
@@ -1808,6 +2212,7 @@ function applyRemote(s) {
   data = Object.assign(structuredClone(defaultData), s);
   data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
   data.requests = reqs;
+  migrateV5();
   persistLocal();
   Sync.applying = false;
   applyRole();
@@ -1823,7 +2228,8 @@ const greeting = () => { const h = new Date().getHours(); return h >= 18 || h < 
 
 function taskCard(t, index, compact) {
   const P = isParent(), req = pendingReq("task", t.id);
-  const sub = req ? `<div class="item-sub">⏳ ${esc(req.person)} a terminé · à valider</div>` : "";
+  const tag = t.mission ? `<div class="item-sub">🎯 Mission du jour · ${esc(t.for)}</div>` : "";
+  const sub = tag + (req ? `<div class="item-sub">⏳ ${esc(req.person)} a terminé · à valider</div>` : "");
   let actions;
   if (P) {
     actions = `<button class="btn btn-primary" onclick="toggleTaskDone(${index})">✅ Valider</button>` + (compact ? "" :
@@ -1897,28 +2303,21 @@ function rewardCard(r, index) {
 function renderFamily() {
   const box = document.getElementById("familyList");
   box.innerHTML = data.members.length ? data.members.map(m => {
-    const pts = data.points[m.name] || 0, lvl = getLevel(pts);
-    const badges = data.badges.filter(b => pts >= b.min).map(b => `<span class="badge">${esc(b.name)}</span>`).join("");
+    const pts = data.points[m.name] || 0, xp = xpOf(m.name);
+    const badges = data.badges.filter(b => xp >= b.min).map(b => `<span class="badge">${esc(b.name)}</span>`).join("");
     return `<div class="item${m.name === device.me && !isParent() ? " me" : ""}">
-      <div class="item-top"><div class="who">${avatarOf(m)}<div><div class="item-title">${esc(m.name)}</div><div class="item-sub">${m.role === "parent" ? "Parent" : "Enfant"}</div></div></div>
-      <span class="pts big">${pts} pt${plural(pts)}</span></div>
-      ${levelCell(pts, lvl)}${badges ? `<div class="badges-row">${badges}</div>` : ""}</div>`;
+      <div class="item-top"><div class="who">${avatarOf(m)}<div><div class="item-title">${esc(m.name)}</div><div class="item-sub">${m.role === "parent" ? "Parent" : "Enfant"} · ${fmtN(xp)} XP</div></div></div>
+      <span class="pts big">${fmtN(pts)} pt${plural(pts)}</span></div>
+      ${levelCell(xp)}${badges ? `<div class="badges-row">${badges}</div>` : ""}</div>`;
   }).join("") : emptyMsg("Aucun membre pour l'instant.");
   renderHome();
-}
-
-function renderHistory() {
-  const box = document.getElementById("historyList");
-  const rows = data.history.slice(-30).reverse();
-  box.innerHTML = rows.length ? rows.map(h =>
-    `<div class="item row"><div><div class="item-title">${esc(h.name)}</div><div class="item-sub">${esc(h.person)} · ${esc(h.date)}</div></div>${ptsChip(h.points)}</div>`
-  ).join("") : emptyMsg("Rien de terminé pour l'instant.");
 }
 
 function renderTasks() {
   document.getElementById("tasksTitle").textContent = isParent() ? "Gestion des tâches" : "Mes tâches";
   const box = document.getElementById("tasksList");
-  box.innerHTML = data.tasks.length ? data.tasks.map((t, i) => taskCard(t, i, false)).join("") : emptyMsg("Aucune tâche pour le moment 🎉");
+  const vt = visibleTasks();
+  box.innerHTML = vt.length ? vt.map(x => taskCard(x.t, x.i, false)).join("") : emptyMsg("Aucune tâche pour le moment 🎉");
   renderHome();
 }
 
@@ -1958,27 +2357,29 @@ function renderHome() {
       ${device.base !== "parent" ? `<div class="item-sub">🔓 Mode parent temporaire : il se referme tout seul.</div>` : ""}
       <div class="item-sub">${data.tasks.length} tâche${plural(data.tasks.length)} en cours</div>`;
   } else if (me) {
-    const pts = data.points[me] || 0;
+    const pts = data.points[me] || 0, xp = xpOf(me), nb = nextBadge(xp);
     hero.innerHTML = `<div class="hero-hello">${greeting()} ${esc(me)} ! 👋</div>
-      <div class="hero-points">${pts} <small>pt${plural(pts)}</small></div>${levelCell(pts, getLevel(pts))}`;
+      <div class="hero-points">${fmtN(pts)} <small>point${plural(pts)} à dépenser</small></div>${levelCell(xp)}${nb ? `<div class="item-sub" style="margin-top:.4rem">${nb}</div>` : ""}`;
   } else {
     hero.innerHTML = `<div class="hero-hello">${greeting()} 👋</div><div class="item-sub">Bienvenue dans ${esc(data.clanName || "FamiliQuest")}.</div>`;
   }
 
   // Tâches du jour
-  const tasks = data.tasks, shown = tasks.slice(0, 4);
+  const tasks = visibleTasks().filter(x => !x.t.mission), shown = tasks.slice(0, 4);
   document.getElementById("homeTasksSub").textContent = tasks.length ? tasks.length + " à faire" : "";
-  document.getElementById("homeTasks").innerHTML = (shown.length ? shown.map((t, i) => taskCard(t, i, true)).join("") : emptyMsg("Aucune tâche aujourd'hui 🎉"))
+  document.getElementById("homeTasks").innerHTML = (shown.length ? shown.map(x => taskCard(x.t, x.i, true)).join("") : emptyMsg("Aucune tâche aujourd'hui 🎉"))
     + (tasks.length > shown.length ? `<button class="btn btn-secondary more-btn" data-go="tasks">Voir toutes les tâches (${tasks.length})</button>` : "");
+
+  renderHomeMissions();
 
   // Classement familial
   const pool = data.members.filter(m => m.role === "child");
-  const rows = (pool.length ? pool : data.members).map(m => ({ m, pts: data.points[m.name] || 0 })).sort((a, b) => b.pts - a.pts);
+  const rows = (pool.length ? pool : data.members).map(m => ({ m, pts: xpOf(m.name) })).sort((a, b) => b.pts - a.pts);
   const max = Math.max(...rows.map(x => x.pts), 1);
   document.getElementById("homeRank").innerHTML = rows.length ? rows.map((x, i) =>
     `<div class="rank-row${x.m.name === me ? " me" : ""}"><span class="rank-medal">${["🥇", "🥈", "🥉"][i] || i + 1}</span>${avatarOf(x.m)}
       <div class="rank-main"><div class="rank-name">${esc(x.m.name)}${x.m.name === me ? " (toi)" : ""}</div><div class="xp"><i style="width:${Math.round(x.pts / max * 100)}%"></i></div></div>
-      <strong class="rank-pts">${x.pts}</strong></div>`).join("") : emptyMsg("Aucun membre pour l'instant.");
+      <strong class="rank-pts">${fmtN(x.pts)} XP</strong></div>`).join("") : emptyMsg("Aucun membre pour l'instant.");
 
   // Récompenses disponibles
   const myPts = me ? (data.points[me] || 0) : null;
@@ -2022,14 +2423,6 @@ function setTab(t, keepScroll) {
     const mkey = d => isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
     const dkey = d => mkey(d) + "-" + String(d.getDate()).padStart(2, "0");
     const monthLabel = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-
-    function levelCell(pts, lvl) {
-      const T = data.levels.map(l => l.min).sort((a, b) => a - b), i = lvl.level - 1, next = T[i + 1];
-      const pct = next === undefined ? 100 : Math.round((pts - T[i]) / (next - T[i]) * 100);
-      const reste = next === undefined ? 0 : next - pts;
-      const txt = next === undefined ? "Niveau max 🏆" : `encore ${reste} pt${reste > 1 ? "s" : ""} pour le niveau ${lvl.level + 1}`;
-      return `<div class="lvl"><span class="badge badge-level">Niveau ${lvl.level} · ${esc(lvl.title)}</span><div class="xp"><i style="width:${pct}%"></i></div><small>${txt}</small></div>`;
-    }
 
     function checkMonth() {
       if (!isParent()) return;
@@ -2086,24 +2479,19 @@ function setTab(t, keepScroll) {
       _v: 0,
       heroes: [],
       month: mkey(new Date()),
-      levels: [
-        { min: 0, title: "Débutant" },
-        { min: 10, title: "Apprenti du foyer" },
-        { min: 25, title: "Super aide" },
-        { min: 40, title: "Pilier du foyer" },
-        { min: 60, title: "Héros du foyer" }
-      ],
-      badges: [
-        { min: 10, name: "Assidu" },
-        { min: 25, name: "Fiable" },
-        { min: 40, name: "Exemplaire" },
-        { min: 60, name: "Héros" }
-      ],
+      levels: structuredClone(DEFAULT_LEVELS),
+      badges: structuredClone(DEFAULT_BADGES),
+      missions: [],
+      rewardLog: [],
+      missionDone: {},
+      bonusDay: {},
+      xpBase: 8,
+      xpStep: 1.6,
     };
 function showMainApp() {}
     function loadData() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(defaultData);
+      if (!raw) { const d = structuredClone(defaultData); d.levelsV5 = true; d.xp = {}; return d; }
       try {
         return Object.assign(structuredClone(defaultData), JSON.parse(raw));
       } catch {
@@ -2129,15 +2517,10 @@ function showMainApp() {}
     let data = loadData();
 if (!data.history) data.history = [];
 data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
-if (ensureIds()) persistLocal();
+{ const c1 = ensureIds(), c2 = migrateV5(); if (c1 || c2) persistLocal(); }
 
     // ---------- Utilitaires ----------
-    function getLevel(points) {
-      const L = [...data.levels].sort((a, b) => a.min - b.min);
-      let i = 0;
-      L.forEach((l, k) => { if (points >= l.min) i = k; });
-      return { level: i + 1, title: L[i].title };
-    }
+    function getLevel(xp) { const L = levelInfo(xp); return { level: L.level, title: L.title }; }
 
     function updateStatsForTask(person, done) {
       if (!data.stats.tasksDone[person]) data.stats.tasksDone[person] = 0;
@@ -2180,7 +2563,8 @@ function toggleTaskDone(index) {
   if (!requireParent()) return;
   const t = data.tasks[index];
   if (!t) return;
-  pickMember("Qui a fait : " + t.name + " ?", person => completeTask(t, person));
+  if (t.mission && t.for) completeTask(t, t.for);
+  else pickMember("Qui a fait : " + t.name + " ?", person => completeTask(t, person));
 }
 
 // Valide une tâche pour une personne (par le parent, ou à l'acceptation d'une demande d'enfant)
@@ -2190,24 +2574,29 @@ function completeTask(t, person) {
   if (i < 0) return false;
   const iso = new Date().toISOString();
   data.points[person] = (data.points[person] || 0) + t.points;
+  data.xp[person] = xpOf(person) + t.points;
   data.history.push({
-    name: t.name, person, points: t.points, iso,
+    name: t.name, person, points: t.points, xp: t.points, iso,
     date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
   });
   updateStatsForTask(person, true);
   data.tasks.splice(i, 1);
+  let bonus = false;
+  if (t.mission) { data.missionDone[t.day + "|" + t.for + "|" + t.mid] = 1; bonus = awardDailyBonus(t.for, t.day); }
   saveData(data);
   renderFamily(); renderTasks(); renderHistory(); renderStats(); renderCalendar();
-  toast(`+${t.points} pt${t.points > 1 ? "s" : ""} pour ${person}`, "Annuler", () => undoTask(t, person, iso, i));
+  toast(`+${t.points} pt${t.points > 1 ? "s" : ""} pour ${person}` + (bonus ? ` · 🌟 +${DAILY_BONUS_XP} XP bonus !` : ""), "Annuler", () => undoTask(t, person, iso, i, bonus));
   return true;
 }
 
-function undoTask(t, person, iso, i) {
+function undoTask(t, person, iso, i, bonus) {
   if (!requireParent()) return;
   const h = data.history.findIndex(x => x.iso === iso);
   if (h < 0) return;
   data.history.splice(h, 1);
   data.points[person] = Math.max(0, (data.points[person] || 0) - t.points);
+  data.xp[person] = Math.max(0, xpOf(person) - t.points);
+  if (t.mission) { if (bonus) undoDailyBonus(t.for, t.day); delete data.missionDone[t.day + "|" + t.for + "|" + t.mid]; }
   updateStatsForTask(person, false);
   data.tasks.splice(Math.min(i, data.tasks.length), 0, t);
   saveData(data);
@@ -2233,7 +2622,7 @@ function undoTask(t, person, iso, i) {
     function duplicateTask(index) {
   if (!requireParent()) return;
       const t = data.tasks[index];
-      data.tasks.push({ ...t, id: uid(), done: false });
+      data.tasks.push({ ...t, id: uid(), done: false, mission: false, for: "", mid: "", day: "" });
       saveData(data);
       renderTasks();
     }
@@ -2273,6 +2662,7 @@ function undoTask(t, person, iso, i) {
       if (!requireParent()) return;
       data.points[person] = Math.max(0, (data.points[person] || 0) - r.points);
       updateStatsForReward(person);
+      data.rewardLog.push({ reward: r.desc, rid: r.id, person, points: r.points, iso: new Date().toISOString() });
       saveData(data);
       renderFamily(); renderStats(); renderRewards();
       showRewardAnimation(person + " a acheté : " + r.desc);
@@ -2305,7 +2695,7 @@ function undoTask(t, person, iso, i) {
 
   if (!person || reason === "") return;
 
-  data.penalties.push({ person, points, reason });
+  data.penalties.push({ person, points, reason, iso: new Date().toISOString() });
   data.points[person] = Math.max(0, (data.points[person] || 0) - points);
   updateStatsForPenalty(person);
   saveData(data);
@@ -2363,65 +2753,6 @@ function undoTask(t, person, iso, i) {
     }
 
     // ---------- Stats ----------
-    function renderStats() {
-      const container = document.getElementById("statsRow");
-      container.innerHTML = "";
-      const key = mkey(new Date()), mp = {};
-      data.history.forEach(h => { if (mkey(new Date(h.iso || "")) === key) mp[h.person] = (mp[h.person] || 0) + h.points; });
-      const rank = Object.entries(mp).sort((a, b) => b[1] - a[1]);
-      const last = data.heroes[data.heroes.length - 1];
-      const head = document.createElement("div");
-      head.className = "hero-box";
-      head.innerHTML = `<strong>🏆 Classement de ${esc(monthLabel(key))}</strong>` +
-        (rank.length ? rank.map((r, i) => `<div>${["🥇", "🥈", "🥉"][i] || "▫️"} ${esc(r[0])} · ${r[1]} pts</div>`).join("") : "<div>Pas encore de points ce mois-ci.</div>") +
-        (last ? `<small>Héros de ${esc(last.label)} : ${esc(last.names.join(" & "))}</small>` : "");
-      container.appendChild(head);
-
-      const maxTasks = Math.max(...Object.values(data.stats.tasksDone || {}), 1);
-      const maxPenalties = Math.max(...Object.values(data.stats.penalties || {}), 1);
-      const maxRewards = Math.max(...Object.values(data.stats.rewardsBought || {}), 1);
-
-      data.members.forEach(m => {
-        const name = m.name;
-        const tasksDone = data.stats.tasksDone[name] || 0;
-        const penalties = data.stats.penalties[name] || 0;
-        const rewardsBought = data.stats.rewardsBought[name] || 0;
-
-        const row = document.createElement("div");
-        row.className = "stat-bar";
-        row.innerHTML = `
-          <div class="stat-label">${esc(name)}</div>
-          <div class="stat-bar-inner">
-            <div class="stat-bar-fill" style="width:${(tasksDone / maxTasks) * 100}%"></div>
-          </div>
-          <div class="stat-value">${tasksDone} tâches</div>
-        `;
-        container.appendChild(row);
-
-        const row2 = document.createElement("div");
-        row2.className = "stat-bar";
-        row2.innerHTML = `
-          <div class="stat-label"></div>
-          <div class="stat-bar-inner">
-            <div class="stat-bar-fill" style="width:${(penalties / maxPenalties) * 100}%;background:${"linear-gradient(90deg, " + "#ff4b4b" + ", " + "#ff8800" + ")"}"></div>
-          </div>
-          <div class="stat-value">${penalties} sanctions</div>
-        `;
-        container.appendChild(row2);
-
-        const row3 = document.createElement("div");
-        row3.className = "stat-bar";
-        row3.innerHTML = `
-          <div class="stat-label"></div>
-          <div class="stat-bar-inner">
-            <div class="stat-bar-fill" style="width:${(rewardsBought / maxRewards) * 100}%;background:${"linear-gradient(90deg, " + "#00e0ff" + ", " + "#39ff14" + ")"}"></div>
-          </div>
-          <div class="stat-value">${rewardsBought} récomp.</div>
-        `;
-        container.appendChild(row3);
-      });
-    }
-
     // ---------- Paramètres : Membres ----------
     function renderSettingsMembers() {
       const list = document.getElementById("settingsMembersList");
@@ -2454,6 +2785,7 @@ function undoTask(t, person, iso, i) {
       if (!name) return;
       data.members.push({ name, role });
       if (!data.points[name]) data.points[name] = 0;
+      if (!data.xp[name]) data.xp[name] = 0;
       saveData(data);
       renderFamily();
       renderSettingsMembers();
@@ -2472,6 +2804,10 @@ function undoTask(t, person, iso, i) {
         data.points[newName] = data.points[oldName];
         delete data.points[oldName];
       }
+      if (data.xp[oldName] !== undefined) { data.xp[newName] = data.xp[oldName]; delete data.xp[oldName]; }
+      if (data.bonusDay[oldName] !== undefined) { data.bonusDay[newName] = data.bonusDay[oldName]; delete data.bonusDay[oldName]; }
+      data.tasks.forEach(t => { if (t.for === oldName) t.for = newName; });
+      Object.keys(data.missionDone).forEach(k => { const p = k.split("|"); if (p[1] === oldName) { p[1] = newName; data.missionDone[p.join("|")] = 1; delete data.missionDone[k]; } });
       ["tasks", "goals", "autoTasks", "penalties", "history", "requests"].forEach(k => data[k].forEach(x => { if (x.person === oldName) x.person = newName; }));
       ["tasksDone", "penalties", "rewardsBought"].forEach(k => {
         if (data.stats[k][oldName] !== undefined) { data.stats[k][newName] = data.stats[k][oldName]; delete data.stats[k][oldName]; }
@@ -2489,6 +2825,7 @@ function undoTask(t, person, iso, i) {
       if (!confirm("Supprimer " + m.name + " ?")) return;
       data.members.splice(index, 1);
       delete data.points[m.name];
+      delete data.xp[m.name];
       data.requests.filter(r => r.status === "pending" && r.person === m.name).forEach(r => closeRequest(r, "refused", "Membre supprimé"));
       saveData(data);
       renderFamily();
@@ -2510,6 +2847,7 @@ function undoTask(t, person, iso, i) {
     // Crée les tâches récurrentes arrivées à échéance (sans doublon si l'ancienne n'est pas validée)
     function runRecurring() {
       if (!isParent()) return;
+      runMissions();
       const now = new Date();
       let changed = false;
       data.autoTasks.forEach(t => {
@@ -2598,12 +2936,14 @@ function undoTask(t, person, iso, i) {
     function renderSettingsLevelsInfo() {
       const row = (kind, i, min, label, locked) => `
         <div class="settings-item lvl-row">
-          <input type="number" min="0" step="0.5" value="${min}" ${locked ? "disabled" : ""} data-kind="${kind}" data-i="${i}" data-f="min" aria-label="Points minimum">
+          <input type="number" min="${kind === "levels" ? 1 : 0}" ${kind === "levels" ? 'max="50" step="1"' : 'step="0.5"'} value="${min}" ${locked ? "disabled" : ""} data-kind="${kind}" data-i="${i}" data-f="min" aria-label="${kind === "levels" ? "Niveau de départ" : "XP minimum"}">
           <input type="text" value="${esc(label)}" data-kind="${kind}" data-i="${i}" data-f="label" aria-label="Nom">
           ${locked ? "" : `<button class="btn btn-danger" data-del="${kind}" data-i="${i}" aria-label="Supprimer">🗑</button>`}
         </div>`;
       document.getElementById("settingsLevelsInfo").innerHTML = data.levels.map((l, i) => row("levels", i, l.min, l.title, i === 0)).join("");
       document.getElementById("settingsBadgesInfo").innerHTML = data.badges.map((b, i) => row("badges", i, b.min, b.name, false)).join("");
+      const xb = document.getElementById("xpBaseInput"), xs = document.getElementById("xpStepInput");
+      if (xb) { xb.value = data.xpBase; xs.value = data.xpStep; }
     }
 
     function levelsChanged(e) {
@@ -2614,7 +2954,7 @@ function undoTask(t, person, iso, i) {
       if (el.dataset.f === "min") {
         let v = parseFloat(el.value);
         if (isNaN(v) || v < 0) v = item.min;
-        item.min = k === "levels" ? Math.max(v, 0.5) : v;
+        item.min = k === "levels" ? Math.min(MAX_LEVEL, Math.max(1, Math.round(v))) : v;
       } else if (k === "levels") {
         item.title = el.value.trim() || item.title;
       } else {
@@ -2641,7 +2981,7 @@ function undoTask(t, person, iso, i) {
   if (!requireParent()) return;
       const max = Math.max(0, ...data[kind].map(x => x.min));
       data[kind].push(kind === "levels"
-        ? { min: max + 15, title: "Niveau " + (data.levels.length + 1) }
+        ? { min: Math.min(MAX_LEVEL, max + 5), title: "Nouveau titre" }
         : { min: max + 10, name: "Nouveau badge" });
       saveData(data);
       renderSettingsLevelsInfo();
@@ -2655,11 +2995,12 @@ function undoTask(t, person, iso, i) {
       data.requests.filter(r => r.status === "pending").forEach(r => closeRequest(r, "refused", "Réinitialisation"));
       const pinCopy = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, reqCopy = data.requests;
       const membersCopy = structuredClone(data.members);
-      const pointsCopy = structuredClone(data.points);
+      const pointsCopy = structuredClone(data.points), xpCopy = structuredClone(data.xp), missionsCopy = structuredClone(data.missions), curve = [data.xpBase, data.xpStep];
       const levelsCopy = structuredClone(data.levels), badgesCopy = structuredClone(data.badges);
       data = structuredClone(defaultData);
       data.members = membersCopy;
       data.points = pointsCopy;
+      data.xp = xpCopy; data.missions = missionsCopy; data.levelsV5 = true; [data.xpBase, data.xpStep] = curve;
       data.levels = levelsCopy;
       data.badges = badgesCopy;
       Object.assign(data, pinCopy); data.requests = reqCopy;
@@ -2693,6 +3034,7 @@ function undoTask(t, person, iso, i) {
         const keepPin = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, keepReq = data.requests;
         data = Object.assign(structuredClone(defaultData), imported);
         if (keepPin.pin) Object.assign(data, keepPin); data.requests = keepReq;
+        migrateV5();
         data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
         saveData(data);
         renderAll();
@@ -2763,7 +3105,7 @@ function undoTask(t, person, iso, i) {
       populateMemberSelects();
       renderHistory();
       renderHome();
-      renderRequests(); renderSecurity(); updateSyncBadge();
+      renderRequests(); renderSecurity(); updateSyncBadge(); renderSettingsMissions();
 // Affichage du nom du clan
   document.getElementById("clanDisplay").textContent = data.clanName || "";
     }
@@ -2792,6 +3134,16 @@ function undoTask(t, person, iso, i) {
         if (!requireParent() || !confirm("Ce téléphone redemandera son rôle (parent ou enfant). Continuer ?")) return;
         device = { ...DEV_DEFAULT }; saveDevice(); location.reload();
       });
+      document.getElementById("statsCard").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.p) { statsPeriod = b.dataset.p; renderStats(); }
+        else if ("c" in b.dataset) { statsChild = b.dataset.c; renderStats(); }
+      });
+      document.getElementById("historyCard").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if ("f" in b.dataset) { historyFilter = b.dataset.f; historyLimit = 30; renderHistory(); }
+        else if (b.id === "historyMore") { historyLimit += 30; renderHistory(); }
+      });
       document.getElementById("requestsList").addEventListener("click", e => {
         const b = e.target.closest("button[data-act]"); if (!b) return;
         if (b.dataset.act === "ok") approveRequest(b.dataset.id);
@@ -2803,6 +3155,10 @@ function undoTask(t, person, iso, i) {
       lvlSection.addEventListener("change", levelsChanged);
       lvlSection.addEventListener("click", levelsClick);
       document.getElementById("addLevelBtn").addEventListener("click", () => addLevelOrBadge("levels"));
+      document.getElementById("addMissionBtn").addEventListener("click", addMission);
+      document.getElementById("addExampleMissionsBtn").addEventListener("click", addExampleMissions);
+      document.getElementById("xpBaseInput").addEventListener("change", setXpCurve);
+      document.getElementById("xpStepInput").addEventListener("change", setXpCurve);
       document.getElementById("addBadgeBtn").addEventListener("click", () => addLevelOrBadge("badges"));
 
       // Barre de navigation du bas (générée depuis TABS)
@@ -2922,6 +3278,8 @@ function finishSetup() {
   // Injecter dans la structure complète de l’app
   data.members = finalMembers;
   data.points = Object.fromEntries(finalMembers.map(m => [m.name, 0]));
+  data.xp = Object.fromEntries(finalMembers.map(m => [m.name, 0]));
+  data.levelsV5 = true;
   data.tasks = [];
   data.rewards = [];
   data.penalties = [];
