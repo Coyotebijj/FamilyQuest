@@ -1,0 +1,201 @@
+    /* ---------- LAYOUT PRINCIPAL ---------- */
+    main {
+      padding: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1.5fr;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 1rem;
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .card-header span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ---------- TABLES ---------- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 0.35rem 0.25rem;
+      border-bottom: 1px solid #222233;
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: rgba(0, 224, 255, 0.12);
+      color: var(--accent2);
+    }
+
+    .badge-level {
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--accent);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #1f1f2a;
+      color: var(--muted);
+    }
+
+    .status-done {
+      color: var(--accent);
+    }
+
+    .status-pending {
+      color: var(--muted);
+    }
+
+    /* ---------- AVATARS ---------- */
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #000;
+      margin-right: 0.35rem;
+    }
+
+    .avatar-parent {
+      background: linear-gradient(135deg, #ffcc00, #ff8800);
+    }
+
+    .avatar-child {
+      background: linear-gradient(135deg, #39ff14, #00e0ff);
+    }
+
+    /* ---------- CALENDRIER ---------- */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.25rem;
+      font-size: 0.7rem;
+    }
+
+    .calendar-day {
+      background: #1a1a24;
+      border-radius: 8px;
+      padding: 0.35rem;
+      min-height: 40px;
+      position: relative;
+      border: 1px solid #222233;
+    }
+
+    .calendar-day span {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .calendar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+    }
+
+    .calendar-dot-task {
+      background: var(--accent);
+    }
+
+    .calendar-dot-reward {
+      background: var(--accent2);
+    }
+
+    .calendar-dot-penalty {
+      background: var(--danger);
+    }
+
+    /* ---------- STATS ---------- */
+    .stats-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .stat-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+    }
+
+    .stat-label {
+      width: 80px;
+      color: var(--muted);
+    }
+
+    .stat-bar-inner {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #1a1a24;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.3s ease;
+    }
+
+    .stat-value {
+      width: 40px;
+      text-align: right;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+

@@ -1,0 +1,121 @@
+/* ===== Phase 1 : refonte mobile (cartes, accueil, navigation) ===== */
+.cards { display: flex; flex-direction: column; gap: 0.6rem; }
+.item { background: #1a1a24; border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 0.9rem;
+  display: flex; flex-direction: column; gap: 0.6rem; }
+.item.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.item.me { border-color: var(--accent); }
+.item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+.item-title { font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; }
+.item-sub { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.pts { flex: none; background: rgba(57, 255, 20, 0.12); color: var(--accent); border-radius: 999px;
+  padding: 0.2rem 0.7rem; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.pts.minus { background: rgba(255, 75, 75, 0.12); color: var(--danger); }
+.pts.big { font-size: 1.1rem; }
+.item-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.item-actions .btn { flex: 1 1 auto; min-height: 48px; justify-content: center; font-size: 0.95rem; }
+.item-wait { width: 100%; text-align: center; padding: 0.7rem; border: 1px dashed var(--accent2); border-radius: 12px; }
+.empty { color: var(--muted); text-align: center; padding: 1rem 0.5rem; font-size: 0.95rem; }
+.who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.item .avatar, .rank-row .avatar { width: 36px; height: 36px; font-size: 1rem; margin: 0; flex: none; }
+.badges-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.badge { font-size: 0.78rem; }
+.goal-state { font-size: 0.85rem; color: var(--muted); }
+.goal-state.ok { color: var(--accent); }
+.more-btn { width: 100%; margin-top: 0.6rem; min-height: 48px; justify-content: center; }
+
+/* Accueil */
+#homeHero { background: linear-gradient(135deg, rgba(57, 255, 20, 0.09), rgba(0, 224, 255, 0.09)), var(--bg-card); }
+.hero-hello { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.3rem; }
+.hero-points { font-size: 2.2rem; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 0.2rem; }
+.hero-points small { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.hero-line { font-size: 1.1rem; margin-bottom: 0.2rem; }
+.rank-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.2rem; border-bottom: 1px solid #222233; }
+.rank-row:last-child { border-bottom: 0; }
+.rank-row.me { background: rgba(57, 255, 20, 0.07); border-radius: 12px; padding-left: 0.5rem; padding-right: 0.5rem; }
+.rank-medal { width: 1.8rem; text-align: center; font-size: 1.35rem; flex: none; }
+.rank-main { flex: 1; min-width: 0; }
+.rank-name { font-weight: 600; overflow-wrap: anywhere; }
+.rank-pts { font-size: 1.15rem; flex: none; }
+
+/* Animations légères */
+.btn { transition: transform 0.12s ease, filter 0.12s ease; }
+.btn:active { transform: scale(0.96); }
+.tabbar button { transition: background 0.2s ease, color 0.2s ease; white-space: nowrap; }
+.tabbar button.active span { animation: fqPop 0.3s ease; }
+@keyframes fqPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes fqIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@media (min-width: 769px) {
+  .home-only { display: none !important; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media (max-width: 768px) {
+  main .card.tab-active { animation: fqIn 0.28s ease both; }
+  .card-header h2 { font-size: 1.1rem; }
+  .card-header span { font-size: 0.82rem; }
+  .tabbar { overflow: visible; gap: 2px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .tabbar button { min-width: 0; padding: 0 1px; font-size: 0.66rem; min-height: 56px; }
+  .tabbar button span { font-size: 1.35rem; }
+  #openSettingsBtn { display: none; }
+  .fq-name { font-size: 1.25rem; }
+  /* lisibilité : aucun texte sous 12 px */
+  .settings-item-meta, .lvl small, .cal-head, .calendar-day span, .stat-value, .stat-label, .hero-box small, .req-row small { font-size: 0.82rem; }
+  .calendar-day { min-height: 46px; }
+}
+.tabbar button i { font-style: normal; }
+.lbl-short { display: none; }
+@media (max-width: 340px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+}
+
+[data-tab="shop"] strong { display: block; margin: 0.2rem 0 0.5rem; }
+#lockBtn { position: relative; }
+.lock-timer { position: absolute; right: -3px; bottom: -5px; background: var(--accent2); color: #000; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
+.lock-timer:empty { display: none; }
+.cards { margin-top: 0.7rem; }
+.no-data { display: none !important; }
+.rank-pts { white-space: nowrap; }
+/* le message ne bloque plus les boutons placés derrière lui (seul « Annuler » reste cliquable) */
+.toast, .toast.show { pointer-events: none; }
+.toast.show button { pointer-events: auto; }
+.seg { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.5rem 0; }
+.seg:empty { display: none; }
+.seg button { flex: 1 1 auto; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+  background: #1a1a24; color: var(--text); font-size: 0.92rem; cursor: pointer; }
+.seg button.on { background: rgba(57, 255, 20, 0.12); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.stats-h { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 175px; margin-top: 0.4rem; }
+.bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar-wrap { width: 100%; height: 110px; display: flex; align-items: flex-end; }
+.bar { width: 100%; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 6px 6px 0 0; min-height: 2px; }
+.bar-val { font-size: 0.82rem; min-height: 1.2em; }
+.bar-lab { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+.bar-col.now .bar-lab { color: var(--accent); font-weight: 700; }
+.dash-row { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid #222233; }
+.dash-row > strong { text-align: right; }
+.dash-top { margin-top: 0.3rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 0.5rem; text-align: center; }
+.dash-grid b { display: block; font-size: 1.1rem; }
+.dash-grid small { font-size: 0.8rem; color: var(--muted); }
+#securitySection .settings-item-main { flex-direction: column; align-items: flex-start; gap: 0.25rem; min-width: 0; }
+#securitySection .settings-item-meta { overflow-wrap: anywhere; }
+#bellBtn { position: relative; }
+.bell-badge { position: absolute; right: -3px; top: -5px; background: var(--danger); color: #000; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
+.bell-badge:empty { display: none; }
+.fq-text { display: contents; }
+@media (max-width: 768px) {
+  .fq-brand { gap: 8px; margin: 0; min-width: 0; flex: 1 1 auto; justify-content: flex-start; }
+  .fq-logo { flex: none; width: 42px; height: 42px; font-size: 1.05rem; margin: 0; border-radius: 12px; }
+  .fq-text { display: flex; flex-direction: column; min-width: 0; }
+  .fq-name { font-size: 1.2rem; line-height: 1.15; }
+  .fq-clan { font-size: 0.82rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { flex: none; gap: 0.4rem; }
+}
+.update-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 100002;
+  display: flex; align-items: center; gap: 0.8rem; background: #1a1a24; border: 1px solid var(--accent); border-radius: 16px;
+  padding: 0.5rem 0.5rem 0.5rem 1rem; width: max-content; max-width: calc(100vw - 16px); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
+.update-banner .btn { min-height: 44px; }

@@ -1,0 +1,142 @@
+    /* ---------- STYLE GLOBAL ---------- */
+    :root {
+      --bg: #0b0b10;
+      --bg-card: #15151f;
+      --bg-panel: #101019;
+      --accent: #39ff14;
+      --accent2: #00e0ff;
+      --danger: #ff4b4b;
+      --text: #e0e0e0;
+      --muted: #888;
+      --border: #262636;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1b1b2b 0, #050509 55%);
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent2);
+      text-decoration: none;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 5, 10, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+/* ---------- LOGO FAMILIQUEST ---------- */
+    .fq-logo {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #4caf50, #00c2ff);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 0 25px rgba(0,255,150,0.6);
+      margin: 20px auto;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+.fq-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.fq-clan {
+  font-size: 1rem;
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(57,255,20,0.4);
+}
+
+.fq-name {
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #4caf50, #00e0ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 12px rgba(0,255,150,0.4);
+}
+    .title-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+    }
+
+    .title-block span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #000;
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.4);
+    }
+
+    .btn-secondary {
+      background: #1f1f2a;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #000;
+      box-shadow: 0 0 10px rgba(255, 75, 75, 0.4);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .icon {
+      font-size: 1rem;
+    }
+

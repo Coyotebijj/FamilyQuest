@@ -1,0 +1,16 @@
+/* ===== Rôles parent / enfant ===== */
+body.kid .parent-only { display: none !important; }
+.tabbar button { position: relative; }
+.tbadge { position: absolute; top: 2px; left: calc(50% + 8px); background: var(--danger); color: #000; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 700; min-width: 18px; padding: 0 5px; line-height: 18px; text-align: center; }
+.req-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+  background: #1a1a24; border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.8rem; margin-top: 0.5rem; }
+.req-row small { color: var(--muted); display: block; }
+.req-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.req-state-pending { color: var(--accent2); }
+.req-state-approved { color: var(--accent); }
+.req-state-refused { color: var(--danger); }
+.sync-badge { font-size: 0.8rem; }
+.fq-field { width: 100%; background: #15151f; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.7rem; font-size: 16px; min-height: 48px; }
+.fq-err { color: var(--danger); min-height: 1.2em; font-size: 0.85rem; }
