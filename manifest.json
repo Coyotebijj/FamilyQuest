@@ -1,32 +1,21 @@
 {
-  "id": "./index.html",
   "name": "FamiliQuest",
   "short_name": "FamiliQuest",
-  "description": "Chaque jour est une quête en famille : tâches, missions, récompenses et niveaux.",
-  "lang": "fr",
-  "dir": "ltr",
+  "description": "Chaque jour est une quête en famille.",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#050509",
   "theme_color": "#39ff14",
-  "categories": ["lifestyle", "kids", "productivity"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ],
-  "screenshots": [
-    { "src": "screenshot-accueil.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "Accueil : niveau, missions du jour et prochain badge" },
-    { "src": "screenshot-taches.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "Tâches : l'enfant demande, le parent valide" },
-    { "src": "screenshot-recompenses.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "Récompenses à gagner avec ses points" },
-    { "src": "screenshot-statistiques.png", "sizes": "540x960", "type": "image/png", "form_factor": "narrow", "label": "Classement et XP gagnée par semaine" },
-    { "src": "screenshot-ordinateur.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "Tableau de bord de la famille" }
-  ],
-  "shortcuts": [
-    { "name": "Mes tâches", "short_name": "Tâches", "url": "./index.html#tasks", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Récompenses", "short_name": "Récompenses", "url": "./index.html#shop", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Famille et classement", "short_name": "Famille", "url": "./index.html#family", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
   ]
 }
