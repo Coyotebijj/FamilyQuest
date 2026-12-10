@@ -1,6 +1,6 @@
 // Incrémente cette version à chaque mise à jour de l'application
-const CACHE = "familiquest-v9";
-const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "familiquest-v11";
+const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => Promise.all(FICHIERS.map((f) => fetch(f, { cache: "reload" }).then((r) => c.put(f, r))))));
@@ -28,5 +28,19 @@ self.addEventListener("fetch", (event) => {
         return rep;
       })
       .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+  );
+});
+
+// Phase 8 : un appui sur une notification ramène vers l'application (ou l'ouvre si elle était fermée)
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "./index.html";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((liste) => {
+      for (const c of liste) {
+        if ("focus" in c) return c.focus();
+      }
+      return self.clients.openWindow(url);
+    })
   );
 });

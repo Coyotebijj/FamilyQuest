@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
   <title>Vie de famille & foyer</title>
   <style>
 #app.hidden { display: none; }
@@ -952,6 +953,23 @@ body.kid .parent-only { display: none !important; }
 .dash-grid small { font-size: 0.8rem; color: var(--muted); }
 #securitySection .settings-item-main { flex-direction: column; align-items: flex-start; gap: 0.25rem; min-width: 0; }
 #securitySection .settings-item-meta { overflow-wrap: anywhere; }
+#bellBtn { position: relative; }
+.bell-badge { position: absolute; right: -3px; top: -5px; background: var(--danger); color: #000; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
+.bell-badge:empty { display: none; }
+.fq-text { display: contents; }
+@media (max-width: 768px) {
+  .fq-brand { gap: 8px; margin: 0; min-width: 0; flex: 1 1 auto; justify-content: flex-start; }
+  .fq-logo { flex: none; width: 42px; height: 42px; font-size: 1.05rem; margin: 0; border-radius: 12px; }
+  .fq-text { display: flex; flex-direction: column; min-width: 0; }
+  .fq-name { font-size: 1.2rem; line-height: 1.15; }
+  .fq-clan { font-size: 0.82rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { flex: none; gap: 0.4rem; }
+}
+.update-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 100002;
+  display: flex; align-items: center; gap: 0.8rem; background: #1a1a24; border: 1px solid var(--accent); border-radius: 16px;
+  padding: 0.5rem 0.5rem 0.5rem 1rem; width: max-content; max-width: calc(100vw - 16px); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
+.update-banner .btn { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -1019,11 +1037,14 @@ body.kid .parent-only { display: none !important; }
     </div>
 <div class="fq-brand">
   <div class="fq-logo">FQ</div>
-  <span class="fq-name">FamiliQuest</span>
-<span id="clanDisplay" class="fq-clan"></span>
+  <div class="fq-text"><span class="fq-name">FamiliQuest</span>
+<span id="clanDisplay" class="fq-clan"></span></div>
 </div>
     <div class="header-actions">
       <span id="syncBadge" class="sync-badge" role="status"></span>
+      <button class="btn btn-secondary" id="bellBtn" aria-label="Notifications">
+        <span class="icon">🔔</span><span class="lbl">Notifications</span><span class="bell-badge" id="bellBadge"></span>
+      </button>
       <button class="btn btn-secondary" id="lockBtn" aria-label="Verrouiller ou déverrouiller">
         <span class="icon" id="lockIcon">🔓</span><span class="lbl" id="lockLbl">Mode parent</span><span class="lock-timer" id="lockTimer"></span>
       </button>
@@ -1039,6 +1060,15 @@ body.kid .parent-only { display: none !important; }
       <!-- ACCUEIL (mobile) : bonjour, demandes, tâches du jour, classement, récompenses -->
       <section class="card home-only" data-tab="home" id="homeHero">
         <div id="homeHeroBody"></div>
+      </section>
+
+      <section class="card home-only no-data" data-tab="home" id="installCard">
+        <div class="card-header"><h2>📲 Installer l'application</h2></div>
+        <div class="item-sub" id="installText"></div>
+        <div class="item-actions" style="margin-top:0.6rem">
+          <button class="btn btn-primary no-data" id="installCardBtn">📲 Installer</button>
+          <button class="btn btn-secondary" id="installLaterBtn">Plus tard</button>
+        </div>
       </section>
 
       <!-- Demandes à valider (parent) / Mes demandes (enfant) -->
@@ -1337,9 +1367,13 @@ body.kid .parent-only { display: none !important; }
           <p>Seuls les parents (avec le code secret) peuvent ajouter ou supprimer des tâches, membres, récompenses, sanctions et objectifs, valider les tâches ou changer les réglages. Les enfants peuvent seulement demander « J'ai terminé » pour une tâche ou « Demander » une récompense.</p>
           <div class="settings-list">
             <div class="settings-item"><div class="settings-item-main"><div><strong>Synchronisation</strong></div><div class="settings-item-meta" id="syncStatusText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Application</strong></div><div class="settings-item-meta" id="appVersionText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Installation</strong></div><div class="settings-item-meta" id="installStatusText"></div></div></div>
             <div class="settings-item"><div class="settings-item-main"><div><strong>Code famille</strong></div><div class="settings-item-meta" id="familyCodeText"></div></div></div>
           </div>
           <div class="settings-inline-inputs" style="margin-top:0.6rem;">
+            <button class="btn btn-primary no-data" id="installBtn">📲 Installer l'application</button>
+            <button class="btn btn-secondary" id="checkUpdateBtn">⬆️ Vérifier les mises à jour</button>
             <button class="btn btn-secondary" id="syncNowBtn">🔄 Synchroniser maintenant</button>
             <button class="btn btn-secondary" id="changePinBtn">🔑 Changer le code parent</button>
             <button class="btn btn-secondary" id="lockNowBtn">🔒 Verrouiller ce téléphone</button>
@@ -1352,6 +1386,7 @@ body.kid .parent-only { display: none !important; }
 
   <nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="update-banner no-data" id="updateBanner" role="alert"><span>🔄 Nouvelle version prête</span><button class="btn btn-primary" id="updateBannerBtn">Mettre à jour</button></div>
 
   <!-- ---------- LOGIQUE JS ---------- -->
   <script>
@@ -1402,6 +1437,7 @@ const FQ_FIREBASE = {
   projectId: "familyquest-febb0",
   appId: "1:199506293716:web:0236c3f51c9f5e186edc41"
 };
+
 // ===== Rôles : parent / enfant (verrouillage par code) =====
 const DEV_KEY = "fqDevice";
 const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "" };
@@ -1639,9 +1675,11 @@ function applyRole() {
   if (!p) document.getElementById("settingsOverlay").classList.remove("active");
   buildTabbar(); setTab(currentTab, true);
   updateLockTimer();
+  runMissions();
   renderAll();
   notifyRequests();
   notifyProgress();
+  notifyTasks();
 }
 
 // ===== Phase 6 : statistiques avancées =====
@@ -1834,7 +1872,7 @@ function missionProgress(person, day) {
 }
 // Chaque jour, une mission par enfant (celles non faites la veille disparaissent, sauf si une validation est en attente)
 function runMissions() {
-  if (!isParent()) return;
+  if (!device.set) return;
   const today = dkey(new Date());
   let ch = false;
   const before = data.tasks.length;
@@ -1844,7 +1882,7 @@ function runMissions() {
   data.members.filter(m => m.role === "child").forEach(k => data.missions.forEach(ms => {
     if (data.tasks.some(t => t.mission && t.day === today && t.for === k.name && t.mid === ms.id)) return;
     if (data.missionDone[today + "|" + k.name + "|" + ms.id]) return;
-    data.tasks.push({ name: ms.name, points: ms.points, done: false, mission: true, mid: ms.id, for: k.name, day: today });
+    data.tasks.push({ id: "m|" + today + "|" + k.name + "|" + ms.id, name: ms.name, points: ms.points, done: false, mission: true, mid: ms.id, for: k.name, day: today });
     ch = true;
   }));
   if (ch) saveData(data);
@@ -1910,7 +1948,7 @@ function notifyProgress() {
   if (L.level > st.lv) msgs.push("🆙 Niveau " + L.level + " ! " + L.title);
   bd.filter(n => !st.bd.includes(n)).forEach(n => msgs.push("🏅 Nouveau badge : " + n));
   const base = document.querySelector(".reward-animation") ? 1400 : 0;
-  msgs.forEach((m, i) => setTimeout(() => showRewardAnimation(m), base + i * 1500));
+  msgs.forEach((m, i) => { notify(m, "", "progress-" + i); setTimeout(() => showRewardAnimation(m), base + i * 1500); });
 }
 
 // ----- réglages : missions et courbe d'XP -----
@@ -1965,6 +2003,137 @@ function setXpCurve() {
   saveData(data); renderSettingsLevelsInfo(); renderFamily();
 }
 
+// ===== Phase 8 : centre de notifications (dans l'app + notifications du téléphone) =====
+const NOTIF_KEY = "fqNotifs", NOTIF_PREF = "fqNotifOs";
+const loadNotifs = () => { try { return JSON.parse(localStorage.getItem(NOTIF_KEY)) || []; } catch { return []; } };
+const saveNotifs = l => localStorage.setItem(NOTIF_KEY, JSON.stringify(l.slice(-50)));
+const osSupported = () => typeof Notification !== "undefined";
+const osEnabled = () => osSupported() && Notification.permission === "granted" && localStorage.getItem(NOTIF_PREF) !== "off";
+
+function updateBell() {
+  const el = document.getElementById("bellBadge");
+  if (!el) return;
+  const n = loadNotifs().filter(x => !x.read).length;
+  el.textContent = n > 9 ? "9+" : n ? String(n) : "";
+}
+// Affiche une notification du téléphone (service worker si possible, sinon l'API directe)
+async function osShow(title, body, tag) {
+  try {
+    const opts = { body: body || "", icon: "icon-192.png", badge: "icon-192.png", tag: tag || "fq", data: { url: "./index.html" } };
+    const reg = navigator.serviceWorker && navigator.serviceWorker.controller ? await navigator.serviceWorker.ready : null;
+    if (reg && reg.showNotification) await reg.showNotification(title, opts);
+    else new Notification(title, opts);
+  } catch (e) { console.error("Notification :", e); }
+}
+// Garde la trace dans le centre ; si l'app est en arrière-plan, prévient aussi le téléphone
+function notify(title, body, tag) {
+  const l = loadNotifs();
+  l.push({ id: uid(), t: new Date().toISOString(), title, body: body || "", read: false });
+  saveNotifs(l); updateBell();
+  if (osEnabled() && document.hidden) osShow(title, body, tag);
+}
+async function enableOsNotifs() {
+  try {
+    const p = await Notification.requestPermission();
+    if (p === "granted") { localStorage.setItem(NOTIF_PREF, "on"); await osShow("Notifications activées ✅", "Tu seras prévenu ici et sur ton téléphone.", "test"); }
+  } catch (e) { console.error(e); }
+}
+function openNotifPanel() {
+  dialog("", (box, close) => {
+    const paint = () => {
+      const list = loadNotifs().slice().reverse().slice(0, 30);
+      const perm = osSupported() ? Notification.permission : "unsupported", on = osEnabled();
+      let state, btn = "";
+      if (perm === "unsupported") state = "Ce navigateur n'affiche pas les notifications du téléphone. Les alertes restent visibles ici et dans l'application.";
+      else if (perm === "denied") state = "Les notifications sont bloquées pour cette application : autorise-les dans les réglages du navigateur ou du téléphone.";
+      else if (on) { state = "✅ Notifications du téléphone actives : elles s'affichent quand l'application est en arrière-plan."; btn = '<button class="btn btn-secondary" data-n="off">🔕 Désactiver sur ce téléphone</button>'; }
+      else { state = "Active les notifications pour être prévenu même quand l'application est en arrière-plan."; btn = '<button class="btn btn-primary" data-n="on">🔔 Activer les notifications</button>'; }
+      box.innerHTML = `<h3>🔔 Notifications</h3><div class="item-sub">${state}</div>${btn}
+        <div class="cards" style="margin-top:0.8rem">${list.length ? list.map(n =>
+          `<div class="item row${n.read ? "" : " me"}"><div><div class="item-title">${esc(n.title)}</div>${n.body ? `<div class="item-sub">${esc(n.body)}</div>` : ""}<div class="item-sub">${esc(fmtDate(n.t))}</div></div></div>`).join("") : emptyMsg("Rien de nouveau pour l'instant.")}</div>
+        <button class="btn btn-secondary" data-n="close">Fermer</button>`;
+    };
+    saveNotifs(loadNotifs().map(n => ({ ...n, read: true }))); updateBell();
+    paint();
+    box.onclick = async e => {
+      const b = e.target.closest("button[data-n]"); if (!b) return;
+      if (b.dataset.n === "close") close();
+      else if (b.dataset.n === "off") { localStorage.setItem(NOTIF_PREF, "off"); paint(); }
+      else if (b.dataset.n === "on") { await enableOsNotifs(); paint(); }
+    };
+  });
+}
+// Nouvelles tâches / missions pour l'enfant (silencieux au tout premier lancement)
+function notifyTasks() {
+  if (!device.set || isParent() || !meValid()) return;
+  const key = "fqSeenTasks:" + device.me;
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(key)); } catch { }
+  const first = !Array.isArray(seen), set = new Set(first ? [] : seen);
+  const mine = data.tasks.filter(t => !t.for || t.for === device.me);
+  const fresh = mine.filter(t => !set.has(t.id));
+  mine.forEach(t => set.add(t.id));
+  localStorage.setItem(key, JSON.stringify([...set].slice(-300)));
+  if (first || !fresh.length) return;
+  const ms = fresh.filter(t => t.mission), ts = fresh.filter(t => !t.mission);
+  if (ms.length) notify(ms.length > 1 ? "🎯 " + ms.length + " nouvelles missions du jour" : "🎯 Nouvelle mission du jour", ms.map(t => t.name).join(", "), "missions");
+  ts.slice(0, 5).forEach(t => notify("🆕 Nouvelle tâche", t.name + " (" + fmtN(t.points) + " pt" + plural(t.points) + ")", "task-" + t.id));
+  if (ts.length > 5) notify("🆕 " + (ts.length - 5) + " autres nouvelles tâches", "", "tasks-more");
+}
+
+// ===== Phase 9 : PWA avancée (installation, mise à jour automatique, raccourcis) =====
+const APP_VERSION = "2.9";
+const TAB_IDS = ["home", "tasks", "shop", "family"];
+let deferredInstall = null, swReg = null, lastUpdateCheck = 0, reloading = false;
+const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const installDismissed = () => Number(localStorage.getItem("fqInstallDismiss") || 0) > Date.now();
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; renderInstall(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; toast("FamiliQuest est installée 🎉"); renderInstall(); });
+
+function renderInstall() {
+  const card = document.getElementById("installCard");
+  if (!card) return;
+  let msg = "", status;
+  const can = !!deferredInstall && !isStandalone();
+  if (isStandalone()) status = "✅ Installée sur ce téléphone.";
+  else if (can) { msg = "Installe FamiliQuest sur l'écran d'accueil : elle s'ouvre comme une vraie application, même sans réseau."; status = "Prête à installer."; }
+  else if (isIos()) { msg = "Pour installer : appuie sur Partager, puis « Sur l'écran d'accueil »."; status = "iPhone : Partager › Sur l'écran d'accueil."; }
+  else status = "Le navigateur la proposera (menu ⋮ › Installer l'application).";
+  card.classList.toggle("no-data", isStandalone() || !(can || isIos()) || installDismissed());
+  document.getElementById("installText").textContent = msg;
+  document.getElementById("installCardBtn").classList.toggle("no-data", !can);
+  document.getElementById("installBtn").classList.toggle("no-data", !can);
+  document.getElementById("installStatusText").textContent = status;
+  document.getElementById("appVersionText").textContent = "Version " + APP_VERSION + " · mises à jour automatiques";
+}
+async function installApp() {
+  if (!deferredInstall) return;
+  const e = deferredInstall; e.prompt();
+  try { await e.userChoice; } catch { }
+  deferredInstall = null; renderInstall();
+}
+function dismissInstall() { localStorage.setItem("fqInstallDismiss", String(Date.now() + 14 * 864e5)); renderInstall(); }
+
+// Mise à jour : le nouveau service worker prend la main tout seul ; on recharge dès que c'est sans risque
+function canReloadNow() {
+  const a = document.activeElement;
+  return !document.querySelector(".sheet") && !document.getElementById("settingsOverlay").classList.contains("active") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function reloadForUpdate() {
+  if (reloading) return;
+  reloading = true;
+  try { sessionStorage.setItem("fqUpdated", "1"); } catch { }
+  location.reload();
+}
+function showUpdateBanner() { const b = document.getElementById("updateBanner"); if (b) b.classList.remove("no-data"); }
+function checkForUpdate(manual) {
+  if (!swReg) { if (manual) toast("Les mises à jour automatiques ne sont pas disponibles ici."); return; }
+  lastUpdateCheck = Date.now();
+  swReg.update()
+    .then(() => { if (manual) toast(swReg.installing || swReg.waiting ? "Mise à jour trouvée, installation…" : "Tu as la dernière version ✅ (" + APP_VERSION + ")"); })
+    .catch(() => { if (manual) toast("Impossible de vérifier : pas de réseau ?"); });
+}
+
 // ===== Phase 3 : notifications visuelles des demandes =====
 // Le parent est prévenu d'une nouvelle demande ; l'enfant voit sa validation (ou son refus), même s'il avait fermé l'app.
 const SEEN_KEY = "fqSeenReq";
@@ -1980,11 +2149,19 @@ function notifyRequests() {
   if (isParent()) {
     const news = fresh.filter(r => r.status === "pending");
     if (news.length) toast(news.length === 1 ? "🔔 " + news[0].person + " : " + news[0].label : "🔔 " + news.length + " nouvelles demandes à valider");
+    news.slice(0, 5).forEach(r => r.kind === "task"
+      ? notify("✅ " + r.person + " a terminé une tâche", r.label + " (+" + fmtN(r.points) + " pt" + plural(r.points) + ")", "req-" + r.id)
+      : notify("🎁 " + r.person + " demande une récompense", r.label + " (" + fmtN(r.points) + " pt" + plural(r.points) + ")", "req-" + r.id));
+    if (news.length > 5) notify("🔔 " + (news.length - 5) + " autres demandes à valider", "", "req-more");
     return;
   }
   if (!meValid()) return;
   const mine = fresh.filter(r => r.person === device.me);
   const ok = mine.filter(r => r.status === "approved"), no = mine.filter(r => r.status === "refused");
+  ok.forEach(r => r.kind === "task"
+    ? notify("🎉 Validé : " + r.label, "+" + fmtN(r.points) + " point" + plural(r.points), "dec-" + r.id)
+    : notify("🎁 Accordé : " + r.label, "Profites-en !", "dec-" + r.id));
+  no.forEach(r => notify("❌ Refusé : " + r.label, r.note || "", "dec-" + r.id));
   if (ok.length) {
     const pts = ok.filter(r => r.kind === "task").reduce((s, r) => s + r.points, 0);
     const txt = ok.length > 1 ? "🎉 " + ok.length + " demandes validées !" + (pts ? " +" + pts + " pt" + plural(pts) : "")
@@ -2050,6 +2227,7 @@ function approveRequest(id) {
   const refuse = (note, msg) => { closeRequest(r, "refused", note); afterRequestChange(); toast(msg); };
   if (!data.members.some(m => m.name === r.person)) { refuse("Membre supprimé", "Ce membre n'existe plus : demande refusée."); return; }
   if (r.kind === "task") {
+    runMissions();
     const t = data.tasks.find(x => x.id === r.ref);
     if (!t) { refuse("Tâche déjà validée ou supprimée", "Cette tâche n'existe plus : demande refusée."); return; }
     closeRequest(r, "approved", "");
@@ -2462,7 +2640,7 @@ function renderHome() {
 }
 
 // ===== Navigation du bas =====
-let currentTab = "home";
+let currentTab = TAB_IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
 function tabsForRole() {
   const t = [
     { id: "home", icon: "🏠", label: "Accueil" },
@@ -3179,7 +3357,7 @@ function undoTask(t, person, iso, i, bonus) {
       populateMemberSelects();
       renderHistory();
       renderHome();
-      renderRequests(); renderSecurity(); updateSyncBadge(); renderSettingsMissions();
+      renderRequests(); renderSecurity(); updateSyncBadge(); renderSettingsMissions(); updateBell(); renderInstall();
 // Affichage du nom du clan
   document.getElementById("clanDisplay").textContent = data.clanName || "";
     }
@@ -3205,6 +3383,12 @@ function undoTask(t, person, iso, i, bonus) {
       document.getElementById("lockNowBtn").addEventListener("click", lockDevice);
       document.getElementById("changePinBtn").addEventListener("click", changePin);
       document.getElementById("syncNowBtn").addEventListener("click", syncNow);
+      document.getElementById("bellBtn").addEventListener("click", openNotifPanel);
+      document.getElementById("installCardBtn").addEventListener("click", installApp);
+      document.getElementById("installBtn").addEventListener("click", installApp);
+      document.getElementById("installLaterBtn").addEventListener("click", dismissInstall);
+      document.getElementById("checkUpdateBtn").addEventListener("click", () => checkForUpdate(true));
+      document.getElementById("updateBannerBtn").addEventListener("click", reloadForUpdate);
       document.getElementById("resetRoleBtn").addEventListener("click", () => {
         if (!requireParent() || !confirm("Ce téléphone redemandera son rôle (parent ou enfant). Continuer ?")) return;
         device = { ...DEV_DEFAULT }; saveDevice(); location.reload();
@@ -3291,11 +3475,17 @@ document.getElementById("fq-enter-btn").addEventListener("click", () => {
 });
 if ("serviceWorker" in navigator) {
   const dejaControle = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (dejaControle) location.reload(); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!dejaControle) return;                       // première installation : rien à recharger
+    if (canReloadNow()) reloadForUpdate(); else showUpdateBanner();
+  });
   navigator.serviceWorker.register("service-worker.js")
-    .then(reg => { reg.update(); console.log("Service worker enregistré"); })
+    .then(reg => { swReg = reg; checkForUpdate(false); setInterval(() => checkForUpdate(false), 60 * 60 * 1000); console.log("Service worker enregistré"); })
     .catch((err) => console.error("Erreur SW:", err));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastUpdateCheck > 10 * 60 * 1000) checkForUpdate(false); });
 }
+try { if (sessionStorage.getItem("fqUpdated")) { sessionStorage.removeItem("fqUpdated"); setTimeout(() => toast("✨ FamiliQuest vient d'être mise à jour"), 1200); } } catch { }
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TAB_IDS.includes(h)) setTab(h); });
 
 /* ============================
    ASSISTANT DE QUÊTE — CORRIGÉ

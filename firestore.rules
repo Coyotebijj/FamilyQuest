@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Une « famille » = un document (l'état de l'application) + une collection de demandes des enfants
+    match /families/{code} {
+      // Il faut connaître le code famille pour lire (la liste de toutes les familles est interdite)
+      allow get: if request.auth != null;
+
+      // L'état est écrit en un seul bloc { s: texte, v: numéro de version }
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['s', 'v'])
+        && request.resource.data.s is string
+        && request.resource.data.v is number;
+      allow delete: if false;
+
+      match /requests/{id} {
+        allow read: if request.auth != null;
+
+        // Une demande ne peut être créée que « en attente »
+        allow create: if request.auth != null
+          && request.resource.data.status == 'pending'
+          && request.resource.data.id == id;
+
+        // Seuls l'état, la note et la date de décision peuvent changer ensuite
+        allow update: if request.auth != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'doneIso']);
+
+        // Nettoyage : seules les demandes déjà traitées peuvent être supprimées
+        allow delete: if request.auth != null && resource.data.status != 'pending';
+      }
+    }
+  }
+}
