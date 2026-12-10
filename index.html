@@ -1,9 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#39ff14">
-  <meta charset="UTF-8" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
   <title>Vie de famille & foyer</title>
   <style>
 #app.hidden { display: none; }
@@ -727,15 +733,243 @@
   60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
 }
-.btn-history {
-  padding: 0.2rem 0.4rem;
-  font-size: 0.8rem;
-  background: var(--secondary);
-  color: white;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-left: auto;
+.btn-history { display: none; }
+
+/* ===== Correctifs & mode mobile ===== */
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { touch-action: manipulation; }
+header .fq-logo { width: 44px; height: 44px; font-size: 1.1rem; margin: 0; border-radius: 12px; }
+header .fq-brand { margin: 0; gap: 10px; }
+header .fq-name { font-size: 1.4rem; }
+.wizard { overflow-y: auto; padding: 24px 16px; justify-content: flex-start; }
+.wizard-screen { margin: auto; width: 100%; }
+.wizard-title, .fq-welcome-title { font-size: clamp(1.7rem, 8vw, 2.6rem); }
+.wizard-input { width: 100%; font-size: 16px; min-height: 48px; }
+.wizard-btn, #fq-enter-btn { min-height: 48px; }
+.fq-welcome-content { padding: 0 20px; }
+.cal-head { text-align: center; color: var(--muted); font-size: 0.7rem; }
+.calendar-day { min-height: 44px; }
+.calendar-day.today { border-color: var(--accent2); }
+.settings-item { flex-wrap: wrap; gap: 0.5rem; }
+.tabbar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 4px;
+  background: rgba(5, 5, 10, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.tabbar button { flex: 1; min-height: 52px; background: none; border: 0; border-radius: 12px; color: var(--muted);
+  font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tabbar button span { font-size: 1.3rem; }
+.tabbar button.active { color: var(--accent); background: rgba(57, 255, 20, 0.1); }
+.toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+  background: #222235; border: 1px solid var(--accent2); padding: 0.7rem 1rem; border-radius: 12px; opacity: 0;
+  pointer-events: none; transition: 0.25s; z-index: 100000; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sheet { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end; z-index: 100001; }
+.sheet-box { width: 100%; max-height: 80dvh; overflow: auto; background: var(--bg-panel); border-radius: 18px 18px 0 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 0.5rem; }
+.sheet-box h3 { margin: 0.2rem 0 0.4rem; font-size: 1rem; }
+.sheet-box .btn { justify-content: center; min-height: 48px; font-size: 1rem; }
+
+.xp { height: 8px; border-radius: 99px; background: #222235; overflow: hidden; min-width: 110px; margin: 4px 0 2px; }
+.xp i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.lvl small { color: var(--muted); font-size: 0.72rem; }
+.hero-box { background: #1a1a24; border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 0.9rem;
+  margin-bottom: 0.8rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.hero-box small { color: var(--muted); margin-top: 0.3rem; }
+.tabbar { overflow-x: auto; }
+.tabbar button { min-width: 64px; }
+.lvl-row { flex-wrap: nowrap; gap: 0.4rem; }
+.lvl-row input[type="number"] { flex: 0 0 90px; width: 90px; }
+.lvl-row input[type="text"] { flex: 1 1 auto; min-width: 0; }
+.lvl-row .btn { flex: 0 0 44px; padding: 0; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 768px) {
+  header { flex-direction: row; align-items: center; padding: 0.6rem 0.9rem; padding-top: max(0.6rem, env(safe-area-inset-top)); }
+  .title-block, .lbl { display: none; }
+  .header-actions { width: auto; gap: 0.5rem; }
+  .header-actions .btn { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 1.1rem; }
+  main { padding: 0.75rem 0.75rem calc(88px + env(safe-area-inset-bottom)); }
+  .grid { display: block; }
+  main .card { display: none; margin-bottom: 0.75rem; padding: 0.9rem; }
+  main .card.tab-active { display: block; }
+  .tabbar { display: flex; }
+  .card-header { flex-wrap: wrap; gap: 4px; }
+  .btn { min-height: 44px; justify-content: center; }
+  input[type="text"], input[type="number"], select, textarea { font-size: 16px; min-height: 44px; }
+  .settings-inline-inputs > * { flex: 1 1 100%; }
+  /* tableaux -> cartes */
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { background: #1a1a24; border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem 0.75rem; margin-top: 0.5rem; }
+  td { border: 0 !important; padding: 0.2rem 0; display: flex; justify-content: space-between; align-items: center;
+       gap: 0.5rem; font-size: 0.95rem; }
+  td::before { content: attr(data-label); color: var(--muted); font-size: 0.75rem; }
+  td:first-child { font-weight: 600; }
+  td:first-child::before, td[data-label^="Action"]::before { display: none; }
+  td[data-label^="Action"] { flex-wrap: wrap; padding-top: 0.5rem; }
+  td[data-label^="Action"] .btn { flex: 1 1 auto; }
+  /* paramètres plein écran */
+  .settings-overlay { height: 100dvh; overflow: hidden; }
+  .settings-overlay *, .settings-overlay *::before, .settings-overlay *::after { box-sizing: border-box; }
+  .settings-panel { flex-direction: column; width: 100%; max-width: 100%; min-width: 0; height: 100%; }
+  .settings-sidebar { width: 100%; max-width: 100%; flex: 0 0 auto; flex-direction: column; border-right: 0;
+    border-bottom: 1px solid var(--border); padding: 0.6rem; padding-top: max(0.6rem, env(safe-area-inset-top)); gap: 0.5rem; }
+  .settings-sidebar-header span, .settings-sidebar-footer span { display: none; }
+  .settings-sidebar-header h2 { margin: 0; font-size: 1.1rem; }
+  .settings-sidebar-footer { order: -1; margin-top: 0; }
+  .settings-sidebar-footer .btn { margin-bottom: 0 !important; }
+  .settings-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0; }
+  .settings-nav-btn { white-space: normal; min-height: 44px; justify-content: center; text-align: center;
+    background: #151522; font-size: 0.85rem; padding: 0.4rem 0.5rem; }
+  .settings-nav-btn.active { transform: none; }
+  .settings-nav-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .settings-content { flex: 1 1 0; min-height: 0; min-width: 0; max-width: 100%; overflow-x: hidden;
+    padding: 1rem 0.9rem calc(1rem + env(safe-area-inset-bottom)); }
+  .settings-item-main { min-width: 0; flex: 1 1 100%; overflow-wrap: anywhere; }
+  .settings-actions { flex-wrap: wrap; width: 100%; }
+  .settings-actions .btn { flex: 1 1 auto; }
+  .settings-inline-inputs { min-width: 0; }
+  .settings-inline-inputs .btn { width: 100%; }
+  .settings-overlay input, .settings-overlay select, .settings-overlay textarea { min-width: 0; width: 100%; max-width: 100%; }
+  .reward-animation { max-width: 90vw; font-size: 1.4rem; padding: 20px 24px; }
 }
+/* ===== Rôles parent / enfant ===== */
+body.kid .parent-only { display: none !important; }
+.tabbar button { position: relative; }
+.tbadge { position: absolute; top: 2px; left: calc(50% + 8px); background: var(--danger); color: #000; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 700; min-width: 18px; padding: 0 5px; line-height: 18px; text-align: center; }
+.req-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+  background: #1a1a24; border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.8rem; margin-top: 0.5rem; }
+.req-row small { color: var(--muted); display: block; }
+.req-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.req-state-pending { color: var(--accent2); }
+.req-state-approved { color: var(--accent); }
+.req-state-refused { color: var(--danger); }
+.sync-badge { font-size: 0.8rem; }
+.fq-field { width: 100%; background: #15151f; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.7rem; font-size: 16px; min-height: 48px; }
+.fq-err { color: var(--danger); min-height: 1.2em; font-size: 0.85rem; }
+/* ===== Phase 1 : refonte mobile (cartes, accueil, navigation) ===== */
+.cards { display: flex; flex-direction: column; gap: 0.6rem; }
+.item { background: #1a1a24; border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 0.9rem;
+  display: flex; flex-direction: column; gap: 0.6rem; }
+.item.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.item.me { border-color: var(--accent); }
+.item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+.item-title { font-weight: 600; font-size: 1.02rem; overflow-wrap: anywhere; }
+.item-sub { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.pts { flex: none; background: rgba(57, 255, 20, 0.12); color: var(--accent); border-radius: 999px;
+  padding: 0.2rem 0.7rem; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.pts.minus { background: rgba(255, 75, 75, 0.12); color: var(--danger); }
+.pts.big { font-size: 1.1rem; }
+.item-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.item-actions .btn { flex: 1 1 auto; min-height: 48px; justify-content: center; font-size: 0.95rem; }
+.item-wait { width: 100%; text-align: center; padding: 0.7rem; border: 1px dashed var(--accent2); border-radius: 12px; }
+.empty { color: var(--muted); text-align: center; padding: 1rem 0.5rem; font-size: 0.95rem; }
+.who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.item .avatar, .rank-row .avatar { width: 36px; height: 36px; font-size: 1rem; margin: 0; flex: none; }
+.badges-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.badge { font-size: 0.78rem; }
+.goal-state { font-size: 0.85rem; color: var(--muted); }
+.goal-state.ok { color: var(--accent); }
+.more-btn { width: 100%; margin-top: 0.6rem; min-height: 48px; justify-content: center; }
+
+/* Accueil */
+#homeHero { background: linear-gradient(135deg, rgba(57, 255, 20, 0.09), rgba(0, 224, 255, 0.09)), var(--bg-card); }
+.hero-hello { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.3rem; }
+.hero-points { font-size: 2.2rem; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 0.2rem; }
+.hero-points small { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.hero-line { font-size: 1.1rem; margin-bottom: 0.2rem; }
+.rank-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.2rem; border-bottom: 1px solid #222233; }
+.rank-row:last-child { border-bottom: 0; }
+.rank-row.me { background: rgba(57, 255, 20, 0.07); border-radius: 12px; padding-left: 0.5rem; padding-right: 0.5rem; }
+.rank-medal { width: 1.8rem; text-align: center; font-size: 1.35rem; flex: none; }
+.rank-main { flex: 1; min-width: 0; }
+.rank-name { font-weight: 600; overflow-wrap: anywhere; }
+.rank-pts { font-size: 1.15rem; flex: none; }
+
+/* Animations légères */
+.btn { transition: transform 0.12s ease, filter 0.12s ease; }
+.btn:active { transform: scale(0.96); }
+.tabbar button { transition: background 0.2s ease, color 0.2s ease; white-space: nowrap; }
+.tabbar button.active span { animation: fqPop 0.3s ease; }
+@keyframes fqPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes fqIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@media (min-width: 769px) {
+  .home-only { display: none !important; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media (max-width: 768px) {
+  main .card.tab-active { animation: fqIn 0.28s ease both; }
+  .card-header h2 { font-size: 1.1rem; }
+  .card-header span { font-size: 0.82rem; }
+  .tabbar { overflow: visible; gap: 2px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .tabbar button { min-width: 0; padding: 0 1px; font-size: 0.66rem; min-height: 56px; }
+  .tabbar button span { font-size: 1.35rem; }
+  #openSettingsBtn { display: none; }
+  .fq-name { font-size: 1.25rem; }
+  /* lisibilité : aucun texte sous 12 px */
+  .settings-item-meta, .lvl small, .cal-head, .calendar-day span, .stat-value, .stat-label, .hero-box small, .req-row small { font-size: 0.82rem; }
+  .calendar-day { min-height: 46px; }
+}
+.tabbar button i { font-style: normal; }
+.lbl-short { display: none; }
+@media (max-width: 340px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+}
+
+[data-tab="shop"] strong { display: block; margin: 0.2rem 0 0.5rem; }
+#lockBtn { position: relative; }
+.lock-timer { position: absolute; right: -3px; bottom: -5px; background: var(--accent2); color: #000; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
+.lock-timer:empty { display: none; }
+.cards { margin-top: 0.7rem; }
+.no-data { display: none !important; }
+.rank-pts { white-space: nowrap; }
+/* le message ne bloque plus les boutons placés derrière lui (seul « Annuler » reste cliquable) */
+.toast, .toast.show { pointer-events: none; }
+.toast.show button { pointer-events: auto; }
+.seg { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.5rem 0; }
+.seg:empty { display: none; }
+.seg button { flex: 1 1 auto; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+  background: #1a1a24; color: var(--text); font-size: 0.92rem; cursor: pointer; }
+.seg button.on { background: rgba(57, 255, 20, 0.12); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.stats-h { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 175px; margin-top: 0.4rem; }
+.bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar-wrap { width: 100%; height: 110px; display: flex; align-items: flex-end; }
+.bar { width: 100%; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 6px 6px 0 0; min-height: 2px; }
+.bar-val { font-size: 0.82rem; min-height: 1.2em; }
+.bar-lab { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+.bar-col.now .bar-lab { color: var(--accent); font-weight: 700; }
+.dash-row { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid #222233; }
+.dash-row > strong { text-align: right; }
+.dash-top { margin-top: 0.3rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 0.5rem; text-align: center; }
+.dash-grid b { display: block; font-size: 1.1rem; }
+.dash-grid small { font-size: 0.8rem; color: var(--muted); }
+#securitySection .settings-item-main { flex-direction: column; align-items: flex-start; gap: 0.25rem; min-width: 0; }
+#securitySection .settings-item-meta { overflow-wrap: anywhere; }
+#bellBtn { position: relative; }
+.bell-badge { position: absolute; right: -3px; top: -5px; background: var(--danger); color: #000; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
+.bell-badge:empty { display: none; }
+.fq-text { display: contents; }
+@media (max-width: 768px) {
+  .fq-brand { gap: 8px; margin: 0; min-width: 0; flex: 1 1 auto; justify-content: flex-start; }
+  .fq-logo { flex: none; width: 42px; height: 42px; font-size: 1.05rem; margin: 0; border-radius: 12px; }
+  .fq-text { display: flex; flex-direction: column; min-width: 0; }
+  .fq-name { font-size: 1.2rem; line-height: 1.15; }
+  .fq-clan { font-size: 0.82rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { flex: none; gap: 0.4rem; }
+}
+.update-banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 100002;
+  display: flex; align-items: center; gap: 0.8rem; background: #1a1a24; border: 1px solid var(--accent); border-radius: 16px;
+  padding: 0.5rem 0.5rem 0.5rem 1rem; width: max-content; max-width: calc(100vw - 16px); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); }
+.update-banner .btn { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -785,8 +1019,6 @@
 
 </div>
   <!-- Ton contenu FamiliQuest -->
-  <div id="app">
-  </div>
 
 <div id="fq-welcome">
   <div class="fq-welcome-content">
@@ -805,16 +1037,19 @@
     </div>
 <div class="fq-brand">
   <div class="fq-logo">FQ</div>
-  <span class="fq-name">FamiliQuest</span>
-<span id="clanDisplay" class="fq-clan"></span>
+  <div class="fq-text"><span class="fq-name">FamiliQuest</span>
+<span id="clanDisplay" class="fq-clan"></span></div>
 </div>
     <div class="header-actions">
-      <button class="btn btn-secondary" id="openSettingsBtn">
-        <span class="icon">⚙️</span>
-        Paramètres
+      <span id="syncBadge" class="sync-badge" role="status"></span>
+      <button class="btn btn-secondary" id="bellBtn" aria-label="Notifications">
+        <span class="icon">🔔</span><span class="lbl">Notifications</span><span class="bell-badge" id="bellBadge"></span>
       </button>
-      <button class="btn btn-primary" id="saveAllBtn">
-        💾 Sauvegarder tout
+      <button class="btn btn-secondary" id="lockBtn" aria-label="Verrouiller ou déverrouiller">
+        <span class="icon" id="lockIcon">🔓</span><span class="lbl" id="lockLbl">Mode parent</span><span class="lock-timer" id="lockTimer"></span>
+      </button>
+      <button class="btn btn-secondary parent-only" id="openSettingsBtn" aria-label="Paramètres">
+        <span class="icon">⚙️</span><span class="lbl">Paramètres</span>
       </button>
     </div>
   </header>
@@ -822,102 +1057,101 @@
   <!-- ---------- CONTENU PRINCIPAL ---------- -->
   <main>
     <div class="grid">
+      <!-- ACCUEIL (mobile) : bonjour, demandes, tâches du jour, classement, récompenses -->
+      <section class="card home-only" data-tab="home" id="homeHero">
+        <div id="homeHeroBody"></div>
+      </section>
+
+      <section class="card home-only no-data" data-tab="home" id="installCard">
+        <div class="card-header"><h2>📲 Installer l'application</h2></div>
+        <div class="item-sub" id="installText"></div>
+        <div class="item-actions" style="margin-top:0.6rem">
+          <button class="btn btn-primary no-data" id="installCardBtn">📲 Installer</button>
+          <button class="btn btn-secondary" id="installLaterBtn">Plus tard</button>
+        </div>
+      </section>
+
+      <!-- Demandes à valider (parent) / Mes demandes (enfant) -->
+      <section class="card" data-tab="home" id="requestsCard">
+        <div class="card-header">
+          <h2 id="requestsTitle">À valider</h2>
+          <span id="requestsSub"></span>
+        </div>
+        <div id="requestsList"></div>
+      </section>
+
+      <section class="card home-only no-data" data-tab="home" id="homeMissionsCard">
+        <div class="card-header"><h2>Missions du jour</h2><span id="homeMissionsSub"></span></div>
+        <div id="homeMissions"></div>
+      </section>
+
+      <section class="card home-only" data-tab="home">
+        <div class="card-header"><h2>Tâches du jour</h2><span id="homeTasksSub"></span></div>
+        <div class="cards" id="homeTasks"></div>
+      </section>
+
+      <section class="card home-only" data-tab="home">
+        <div class="card-header"><h2>Classement familial</h2><span>XP gagnée</span></div>
+        <div id="homeRank"></div>
+      </section>
+
+      <section class="card home-only" data-tab="home">
+        <div class="card-header"><h2>Récompenses disponibles</h2><span id="homeRewardsSub"></span></div>
+        <div class="cards" id="homeRewards"></div>
+      </section>
+
       <!-- Famille & points -->
-      <section class="card">
+      <section class="card" data-tab="family">
         <div class="card-header">
           <h2>Famille & points</h2>
           <span>Niveaux, badges & rôles</span>
-<button id="toggleHistoryBtn" class="btn-history">📜</button>
         </div>
-        <table id="familyTable">
-          <thead>
-            <tr>
-              <th>Membre</th>
-              <th>Points</th>
-              <th>Niveau</th>
-              <th>Badges</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Rempli par JS -->
-          </tbody>
-        </table>
+        <div class="cards" id="familyList"></div>
       </section>
 
       <!-- Gestion des tâches -->
-      <section class="card">
+      <section class="card" data-tab="tasks">
         <div class="card-header">
-          <h2>Gestion des tâches</h2>
+          <h2 id="tasksTitle">Gestion des tâches</h2>
           <span>Tâches quotidiennes & hebdomadaires</span>
         </div>
-        <div class="settings-inline-inputs">
+        <div class="settings-inline-inputs parent-only">
           <input type="text" id="taskNameInput" placeholder="Nom de la tâche" />
-          <select id="taskPersonInput"></select>
           <input type="number" id="taskPointsInput" placeholder="Points" min="0.5" step="0.5" />
           <button class="btn btn-primary" id="addTaskBtn">+ Ajouter</button>
         </div>
-        <table id="tasksTable">
-          <thead>
-            <tr>
-              <th>Tâche</th>
-              <th>Personne</th>
-              <th>Points</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Rempli par JS -->
-          </tbody>
-        </table>
+        <div class="cards" id="tasksList"></div>
       </section>
-<section class="card">
+<section class="card" data-tab="tasks" id="historyCard">
   <div class="card-header">
-    <h2>Historique des tâches</h2>
-    <span>Tâches terminées récemment</span>
+    <h2>Historique des validations</h2>
+    <span>Tâches, bonus, récompenses, refus</span>
   </div>
-  <table id="historyTable">
-    <thead>
-      <tr>
-        <th>Tâche</th>
-        <th>Personne</th>
-        <th>Points</th>
-        <th>Date</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+  <div class="seg" id="historyFilter"></div>
+  <div class="cards" id="historyList"></div>
+  <button class="btn btn-secondary more-btn no-data" id="historyMore">Voir plus</button>
 </section>
 
       <!-- Récompenses & sanctions -->
-      <section class="card">
+      <section class="card" data-tab="shop">
         <div class="card-header">
-          <h2>Récompenses & sanctions</h2>
+          <h2 id="shopTitle">Récompenses &amp; sanctions</h2>
           <span>Motivation & cadre</span>
         </div>
 
         <!-- Récompenses -->
         <div style="margin-bottom:0.6rem;">
           <strong>Récompenses</strong>
-          <div class="settings-inline-inputs">
+          <div class="settings-inline-inputs parent-only">
             <input type="number" id="rewardPointsInput" placeholder="Points requis" min="0.5" step="0.5" />
             <input type="text" id="rewardDescInput" placeholder="Description" />
             <button class="btn btn-primary" id="addRewardBtn">+ Ajouter</button>
           </div>
-          <table id="rewardsTable">
-            <thead>
-              <tr>
-                <th>Points</th>
-                <th>Description</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+          <div class="cards" id="rewardsList"></div>
         </div>
 
         <!-- Sanctions -->
-        <div>
+        <div class="parent-only">
           <strong>Sanctions</strong>
           <div class="settings-inline-inputs">
             <select id="penaltyPersonInput"></select>
@@ -925,62 +1159,50 @@
             <input type="text" id="penaltyReasonInput" placeholder="Raison" />
             <button class="btn btn-danger" id="addPenaltyBtn">Retirer</button>
           </div>
-          <table id="penaltiesTable">
-            <thead>
-              <tr>
-                <th>Personne</th>
-                <th>Points retirés</th>
-                <th>Raison</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+          <div class="cards" id="penaltiesList"></div>
         </div>
       </section>
 
       <!-- Objectifs de la semaine -->
-      <section class="card">
+      <section class="card" data-tab="family">
         <div class="card-header">
           <h2>Objectifs de la semaine</h2>
           <span>Focus & progression</span>
         </div>
-        <div class="settings-inline-inputs">
+        <div class="settings-inline-inputs parent-only">
           <select id="goalPersonInput"></select>
           <input type="text" id="goalTextInput" placeholder="Objectif (ex: 3 tâches terminées)" />
           <button class="btn btn-primary" id="addGoalBtn">+ Ajouter</button>
         </div>
-        <table id="goalsTable">
-          <thead>
-            <tr>
-              <th>Personne</th>
-              <th>Objectif</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="cards" id="goalsList"></div>
       </section>
 
       <!-- Calendrier mensuel -->
-      <section class="card">
+      <section class="card" data-tab="family">
         <div class="card-header">
           <h2>Calendrier mensuel</h2>
-          <span>Octobre 2026</span>
+          <span id="calMonth"></span>
         </div>
         <div class="calendar-grid" id="calendarGrid">
           <!-- Rempli par JS -->
         </div>
       </section>
 
-      <!-- Statistiques mensuelles -->
-      <section class="card">
+      <!-- Statistiques -->
+      <section class="card" data-tab="family" id="statsCard">
         <div class="card-header">
-          <h2>Statistiques mensuelles</h2>
-          <span>Tâches, points, sanctions, récompenses</span>
+          <h2>Statistiques</h2>
+          <span id="statsPeriodLabel"></span>
         </div>
-        <div class="stats-row" id="statsRow">
-          <!-- Rempli par JS -->
+        <div class="seg" id="statsSeg"></div>
+        <h3 class="stats-h">🏆 Classement</h3>
+        <div id="statsRank"></div>
+        <h3 class="stats-h" id="statsChartTitle">📈 XP gagnée par semaine</h3>
+        <div class="seg parent-only" id="statsChildPick"></div>
+        <div class="chart" id="statsChart"></div>
+        <div class="parent-only" id="statsDash">
+          <h3 class="stats-h">📊 Tableau de bord parent</h3>
+          <div id="statsDashBody"></div>
         </div>
       </section>
     </div>
@@ -1016,6 +1238,14 @@
             <span class="icon">📦</span>
             <span>Import / Export</span>
           </button>
+          <button class="settings-nav-btn" data-section="missionsSection">
+            <span class="icon">🎯</span>
+            <span>Missions du jour</span>
+          </button>
+          <button class="settings-nav-btn" data-section="securitySection">
+            <span class="icon">🔐</span>
+            <span>Famille et sécurité</span>
+          </button>
         </div>
         <div class="settings-sidebar-footer">
           <button class="btn btn-secondary" id="closeSettingsBtn" style="width:100%;margin-bottom:0.4rem;">
@@ -1047,11 +1277,19 @@
         <!-- Tâches automatiques -->
         <div class="settings-section" id="autoTasksSection">
           <h3>Tâches automatiques</h3>
-          <p>Définis des tâches récurrentes. Elles peuvent être générées manuellement via le bouton dédié.</p>
+          <p>Les tâches « chaque jour » ou « chaque semaine » apparaissent toutes seules à l'ouverture de l'app. Tu choisis qui les a faites au moment de les valider.</p>
           <div class="settings-inline-inputs">
-            <select id="settingsAutoTaskPersonInput"></select>
             <input type="text" id="settingsAutoTaskNameInput" placeholder="Nom de la tâche" />
-            <input type="number" id="settingsAutoTaskPointsInput" placeholder="Points" min="1" />
+            <input type="number" id="settingsAutoTaskPointsInput" placeholder="Points" min="0.5" step="0.5" />
+            <select id="settingsAutoFreq">
+              <option value="none">Manuelle</option>
+              <option value="daily">Chaque jour</option>
+              <option value="weekly">Chaque semaine</option>
+            </select>
+            <select id="settingsAutoDay" style="display:none">
+              <option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option>
+              <option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option>
+            </select>
             <button class="btn btn-primary" id="settingsAddAutoTaskBtn">+ Ajouter une tâche auto</button>
           </div>
           <div class="settings-list" id="settingsAutoTasksList">
@@ -1064,16 +1302,35 @@
           </div>
         </div>
 
+        <!-- Missions quotidiennes -->
+        <div class="settings-section" id="missionsSection">
+          <h3>Missions quotidiennes</h3>
+          <p>Chaque matin, chaque enfant reçoit ces missions. Celles qui ne sont pas faites disparaissent le lendemain. Quand un enfant a validé toutes ses missions du jour, il gagne +5 XP de bonus.</p>
+          <div class="settings-inline-inputs">
+            <input type="text" id="missionNameInput" placeholder="Nom de la mission" maxlength="80" />
+            <input type="number" id="missionPointsInput" placeholder="Points" min="0.5" step="0.5" />
+            <button class="btn btn-primary" id="addMissionBtn">+ Ajouter une mission</button>
+          </div>
+          <div class="settings-list" id="settingsMissionsList"></div>
+          <div style="margin-top:0.6rem;"><button class="btn btn-secondary" id="addExampleMissionsBtn">✨ Ajouter les missions d'exemple</button></div>
+        </div>
+
         <!-- Niveaux & badges -->
         <div class="settings-section" id="levelsSection">
           <h3>Niveaux, XP & badges</h3>
-          <p>Le système est gamifié : les points donnent de l’XP, des niveaux, des badges et des titres.</p>
-          <p style="font-size:0.75rem;color:var(--muted);">
-            (Pour simplifier, les règles sont codées en dur dans le JS : ex. 0–9 pts = Niveau 1, 10–24 = Niveau 2, etc.)
-          </p>
-          <div class="settings-list" id="settingsLevelsInfo">
-            <!-- Rempli par JS (description des paliers) -->
+          <p>Chaque tâche validée rapporte de l'XP (autant que de points). L'XP ne baisse jamais : dépenser des points dans la boutique ne fait pas perdre de niveau. Il y a 50 niveaux ; les titres s'affichent à partir du niveau choisi.</p>
+          <div class="settings-inline-inputs">
+            <label class="settings-item-meta" for="xpBaseInput">XP pour passer du niveau 1 au niveau 2</label>
+            <input type="number" id="xpBaseInput" min="1" max="100" step="1" />
+            <label class="settings-item-meta" for="xpStepInput">XP en plus à chaque niveau suivant</label>
+            <input type="number" id="xpStepInput" min="0" max="20" step="0.1" />
           </div>
+          <h3 style="margin-top:1rem;font-size:0.9rem;">Titres (niveau de départ · titre)</h3>
+          <div class="settings-list" id="settingsLevelsInfo"></div>
+          <div class="settings-inline-inputs"><button class="btn btn-secondary" id="addLevelBtn">+ Ajouter un niveau</button></div>
+          <h3 style="margin-top:1.2rem;font-size:0.9rem;">Badges (XP minimum · nom)</h3>
+          <div class="settings-list" id="settingsBadgesInfo"></div>
+          <div class="settings-inline-inputs"><button class="btn btn-secondary" id="addBadgeBtn">+ Ajouter un badge</button></div>
         </div>
 
         <!-- Réinitialisation -->
@@ -1103,18 +1360,1349 @@
             </button>
           </div>
         </div>
+
+        <!-- Famille et sécurité -->
+        <div class="settings-section" id="securitySection">
+          <h3>Famille et sécurité</h3>
+          <p>Seuls les parents (avec le code secret) peuvent ajouter ou supprimer des tâches, membres, récompenses, sanctions et objectifs, valider les tâches ou changer les réglages. Les enfants peuvent seulement demander « J'ai terminé » pour une tâche ou « Demander » une récompense.</p>
+          <div class="settings-list">
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Synchronisation</strong></div><div class="settings-item-meta" id="syncStatusText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Application</strong></div><div class="settings-item-meta" id="appVersionText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Installation</strong></div><div class="settings-item-meta" id="installStatusText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Code famille</strong></div><div class="settings-item-meta" id="familyCodeText"></div></div></div>
+          </div>
+          <div class="settings-inline-inputs" style="margin-top:0.6rem;">
+            <button class="btn btn-primary no-data" id="installBtn">📲 Installer l'application</button>
+            <button class="btn btn-secondary" id="checkUpdateBtn">⬆️ Vérifier les mises à jour</button>
+            <button class="btn btn-secondary" id="syncNowBtn">🔄 Synchroniser maintenant</button>
+            <button class="btn btn-secondary" id="changePinBtn">🔑 Changer le code parent</button>
+            <button class="btn btn-secondary" id="lockNowBtn">🔒 Verrouiller ce téléphone</button>
+            <button class="btn btn-danger" id="resetRoleBtn">♻️ Changer le rôle de ce téléphone</button>
+          </div>
+        </div>
       </section>
     </div>
   </div>
 
+  <nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="update-banner no-data" id="updateBanner" role="alert"><span>🔄 Nouvelle version prête</span><button class="btn btn-primary" id="updateBannerBtn">Mettre à jour</button></div>
+
   <!-- ---------- LOGIQUE JS ---------- -->
   <script>
-document.getElementById("app").classList.add("hidden");
-document.getElementById("toggleHistoryBtn").addEventListener("click", () => {
-  const historySection = document.querySelector("#historyTable").closest("section");
-  historySection.classList.toggle("hidden");
-});
+if (!window.structuredClone) window.structuredClone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let toastTimer;
+function toast(msg, label, fn) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  if (label) {
+    const b = document.createElement("button");
+    b.className = "btn btn-secondary";
+    b.textContent = label;
+    b.style.marginLeft = "0.6rem";
+    b.onclick = () => { el.classList.remove("show"); fn(); };
+    el.appendChild(b);
+  }
+  el.style.pointerEvents = "";
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), label ? 7000 : 2600);
+}
+
+function pickMember(title, cb) {
+  const o = document.createElement("div");
+  o.className = "sheet";
+  o.innerHTML = `<div class="sheet-box"><h3>${esc(title)}</h3>` +
+    data.members.map((m, i) => `<button class="btn btn-secondary" data-i="${i}">${esc(m.name)} · ${data.points[m.name] || 0} pts</button>`).join("") +
+    `<button class="btn btn-danger" data-i="x">Annuler</button></div>`;
+  o.onclick = e => {
+    const b = e.target.closest("button");
+    if (e.target === o || b) {
+      o.remove();
+      if (b && b.dataset.i !== "x") cb(data.members[+b.dataset.i].name);
+    }
+  };
+  document.body.appendChild(o);
+}
+
+// ===== Synchronisation entre téléphones (Firebase Firestore, offre gratuite) =====
+// Pour l'activer : colle ici la configuration de ton projet Firebase (voir le guide).
+// Laisse vide = l'app reste locale, sur un seul téléphone.
+// (ces valeurs ne sont pas secrètes : elles identifient seulement ton projet ; la sécurité vient des règles Firestore)
+const FQ_FIREBASE = {
+  apiKey: "AIzaSyDV_yYn-OeeFBGDkirm8ODOL5309RilT5Y",
+  authDomain: "familyquest-febb0.firebaseapp.com",
+  projectId: "familyquest-febb0",
+  appId: "1:199506293716:web:0236c3f51c9f5e186edc41"
+};
+
+// ===== Rôles : parent / enfant (verrouillage par code) =====
+const DEV_KEY = "fqDevice";
+const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "" };
+function loadDevice() {
+  try { return Object.assign({}, DEV_DEFAULT, JSON.parse(localStorage.getItem(DEV_KEY) || "{}")); }
+  catch { return { ...DEV_DEFAULT }; }
+}
+let device = loadDevice();
+const saveDevice = () => localStorage.setItem(DEV_KEY, JSON.stringify(device));
+const UNLOCK_MS = 10 * 60 * 1000;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const plural = n => (n > 1 ? "s" : "");
+const persistLocal = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+const meValid = () => !!device.me && data.members.some(m => m.name === device.me);
+const pendingReq = (kind, ref, person) => data.requests.find(r => r.status === "pending" && r.kind === kind && r.ref === ref && (!person || r.person === person));
+const pubReq = r => ({ id: r.id, kind: r.kind, person: r.person, label: r.label, points: r.points, ref: r.ref, status: r.status, note: r.note || "", iso: r.iso, date: r.date || "", doneIso: r.doneIso || "" });
+
+// Parent : téléphone de parent déverrouillé, ou déverrouillé temporairement (10 min) avec le code
+function isParent() {
+  if (!device.set) return false;
+  return device.base === "parent" ? !device.locked : Date.now() < (device.until || 0);
+}
+function requireParent() {
+  if (isParent()) {
+    if (device.base !== "parent") { device.until = Date.now() + UNLOCK_MS; saveDevice(); }
+    return true;
+  }
+  toast("Réservé aux parents 🔒");
+  return false;
+}
+
+const toHex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+// Le code n'est jamais stocké en clair : empreinte PBKDF2 (150 000 tours) + sel propre à la famille.
+async function hashPin(pin, salt) {
+  const s = "fq|" + pin;
+  if (window.crypto && crypto.subtle) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(s), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("fq-salt|" + (salt || "")), iterations: 150000 }, key, 256);
+    return "p2:" + toHex(bits);
+  }
+  let h = 5381; for (const c of s + "|" + (salt || "")) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return "x2:" + h;
+}
+async function legacyHash(pin) {   // anciens codes (avant la v2), pour pouvoir les vérifier une dernière fois
+  const s = "fq|" + pin;
+  if (window.crypto && crypto.subtle) return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return "x" + h;
+}
+async function pinMatches(pin) {
+  if (/^(p2|x2):/.test(data.pin)) return (await hashPin(pin, data.pinSalt)) === data.pin;
+  return (await legacyHash(pin)) === data.pin;
+}
+const pinIsStrong = () => /^(p2|x2):/.test(data.pin || "") && data.pinLen >= 6;
+
+// ----- petites fenêtres centrées -----
+function dialog(html, bind) {
+  const o = document.createElement("div");
+  o.className = "sheet";
+  o.style.cssText = "align-items:center;justify-content:center;padding:1rem";
+  o.innerHTML = `<div class="sheet-box" style="max-width:420px;border-radius:18px">${html}</div>`;
+  document.body.appendChild(o);
+  bind(o.firstElementChild, () => o.remove());
+}
+function choose(title, opts) {
+  return new Promise(res => dialog(`<h3>${esc(title)}</h3>` + opts.map(([k, l], i) =>
+    `<button class="btn ${i ? "btn-secondary" : "btn-primary"}" data-k="${k}">${l}</button>`).join(""), (box, close) => {
+    box.onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { close(); res(b.dataset.k); } };
+  }));
+}
+function askPin(title, cb, opts = {}) {
+  dialog(`<h3>${esc(title)}</h3><input class="fq-field" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" aria-label="Code"><div class="fq-err"></div><button class="btn btn-primary" data-ok>Valider</button>${opts.noCancel ? "" : '<button class="btn btn-secondary" data-cancel>Annuler</button>'}`, (box, close) => {
+    const inp = box.querySelector("input"), err = box.querySelector(".fq-err");
+    setTimeout(() => inp.focus(), 50);
+    const go = () => cb(inp.value, close, m => { err.textContent = m; });
+    box.querySelector("[data-ok]").onclick = go;
+    inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    const c = box.querySelector("[data-cancel]");
+    if (c) c.onclick = () => { close(); opts.onCancel && opts.onCancel(); };
+  });
+}
+const PIN_KEY = "fqPinGuard";
+const pinGuard = () => { try { return Object.assign({ f: 0, u: 0, n: 0 }, JSON.parse(localStorage.getItem(PIN_KEY) || "{}")); } catch { return { f: 0, u: 0, n: 0 }; } };
+const savePinGuard = g => localStorage.setItem(PIN_KEY, JSON.stringify(g));
+function askPinVerify(title) {
+  return new Promise(resolve => {
+    if (!data.pin) { toast("Aucun code parent défini pour l'instant."); resolve(false); return; }
+    askPin(title, async (v, close, err) => {
+      const g = pinGuard(), wait = () => { const s = Math.ceil((g.u - Date.now()) / 1000); return s > 90 ? Math.ceil(s / 60) + " min" : s + " s"; };
+      if (Date.now() < g.u) { err("Trop d'essais, réessaie dans " + wait()); return; }
+      if (await pinMatches(v)) { savePinGuard({ f: 0, u: 0, n: 0 }); close(); resolve(true); }
+      else {
+        g.f++;
+        if (g.f >= 5) { g.u = Date.now() + [60, 300, 900][Math.min(g.n, 2)] * 1000; g.n++; g.f = 0; }
+        savePinGuard(g);
+        err(Date.now() < g.u ? "Trop d'essais, réessaie dans " + wait() : "Code incorrect · " + (5 - g.f) + " essai" + (5 - g.f > 1 ? "s" : "") + " restant" + (5 - g.f > 1 ? "s" : ""));
+      }
+    }, { onCancel: () => resolve(false) });
+  });
+}
+function createPin(done, noCancel) {
+  askPin("Crée ton code parent (6 à 8 chiffres)", (v, close, err) => {
+    if (!/^\d{6,8}$/.test(v)) { err("6 à 8 chiffres, rien d'autre."); return; }
+    close();
+    askPin("Confirme le code", async (v2, close2, err2) => {
+      if (v2 !== v) { err2("Les deux codes sont différents."); return; }
+      data.pinSalt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      data.pin = await hashPin(v, data.pinSalt);
+      data.pinLen = v.length;
+      close2();
+      saveData(data);
+      toast("Code parent enregistré 🔑");
+      done && done();
+    }, { noCancel });
+  }, { noCancel });
+}
+async function unlockParent() {
+  if (await askPinVerify("Code parent")) {
+    if (device.base === "parent") device.locked = false; else device.until = Date.now() + UNLOCK_MS;
+    saveDevice(); applyRole(); Sync.flush();
+  }
+}
+function lockDevice() {
+  if (device.base === "parent") device.locked = true; else device.until = 0;
+  saveDevice();
+  applyRole();
+  if (!meValid()) chooseMe(() => applyRole());
+}
+function changePin() { if (requireParent()) createPin(null, false); }
+
+function chooseMe(cb) {
+  const kids = data.members.filter(m => m.role === "child"), list = kids.length ? kids : data.members;
+  if (!list.length) { toast("Aucun membre pour l'instant."); return; }
+  dialog(`<h3>Qui es-tu ?</h3>` + list.map((m, i) => `<button class="btn btn-secondary" data-i="${i}">${esc(m.name)}</button>`).join(""), (box, close) => {
+    box.onclick = e => {
+      const b = e.target.closest("button[data-i]"); if (!b) return;
+      device.me = list[+b.dataset.i].name; saveDevice(); close(); cb && cb();
+    };
+  });
+}
+const needMe = cb => (meValid() ? cb() : chooseMe(cb));
+
+// ----- première utilisation d'un téléphone -----
+const genFamilyCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
+function showFamilyCode() {
+  return new Promise(res => dialog(`<h3>Code famille</h3><p style="margin:0">À saisir sur le téléphone de chaque enfant :</p><div style="font-size:2rem;letter-spacing:.25em;text-align:center;color:var(--accent)">${esc(device.family)}</div><small style="color:var(--muted)">Tu le retrouveras dans Paramètres › Famille et sécurité.</small><button class="btn btn-primary" data-ok>J'ai noté le code</button>`,
+    (box, close) => { box.querySelector("[data-ok]").onclick = () => { close(); res(); }; }));
+}
+async function joinFamily(code) {
+  const old = data;
+  data = structuredClone(defaultData); data.requests = [];
+  device.family = code; saveDevice(); Sync.reset(); Sync.noPush = true;
+  const ok = await Sync.start();
+  const r = ok ? await Sync.waitFirst(10000) : "offline";
+  if (r !== "state") { Sync.reset(); device.family = ""; saveDevice(); data = old; persistLocal(); }
+  Sync.noPush = false;
+  return r;
+}
+function askFamilyCode(title) {
+  return new Promise(resolve => dialog(`<h3>${esc(title)}</h3><p style="margin:0;color:var(--muted)">Le code est dans Paramètres › Famille et sécurité, sur le téléphone d'un parent.</p><input class="fq-field" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="CODE FAMILLE" aria-label="Code famille"><div class="fq-err"></div><button class="btn btn-primary" data-ok>Rejoindre</button><button class="btn btn-secondary" data-cancel>Retour</button>`, (box, close) => {
+    const inp = box.querySelector("input"), err = box.querySelector(".fq-err"), ok = box.querySelector("[data-ok]");
+    const go = async () => {
+      const code = inp.value.trim().toUpperCase(); if (!code) return;
+      ok.disabled = true; err.style.color = "var(--muted)"; err.textContent = "Connexion…";
+      const res = await joinFamily(code);
+      ok.disabled = false; err.style.color = "var(--danger)";
+      if (res === "state") { close(); resolve(true); return; }
+      err.textContent = res === "offline" ? "Pas de connexion à la synchro. Vérifie le réseau." : res === "missing" ? "Code famille introuvable." : "Pas de réponse, réessaie.";
+    };
+    ok.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    box.querySelector("[data-cancel]").onclick = () => { close(); resolve(false); };
+  }));
+}
+async function roleChooser() {
+  const r = await choose("Qui utilise ce téléphone ?", [["parent", "👨‍👩‍👧 Un parent"], ["child", "🧒 Un enfant"]]);
+  if (r === "parent") await setupParent(); else await setupChild();
+}
+async function setupParent() {
+  const backup = data;
+  device = { ...DEV_DEFAULT, set: true, base: "parent" }; saveDevice();
+  let joined = false;
+  if (Sync.available()) {
+    const c = await choose("Ta famille existe déjà ?", [["new", "🌱 Non, je crée la famille"], ["join", "🔗 Oui, j'ai un code famille"]]);
+    if (c === "join") {
+      joined = await askFamilyCode("Code famille");
+      if (!joined || !(await askPinVerify("Code parent"))) {
+        Sync.reset(); device = { ...DEV_DEFAULT }; saveDevice(); data = backup; persistLocal();
+        return roleChooser();
+      }
+    } else { device.family = genFamilyCode(); saveDevice(); }
+  }
+  if (!joined && !data.pin) await new Promise(r => createPin(r, true));
+  if (!joined) await Sync.start();
+  if (!joined && device.family) await showFamilyCode();
+}
+async function setupChild() {
+  const backup = data;
+  device = { ...DEV_DEFAULT, set: true, base: "child" }; saveDevice();
+  if (Sync.available()) {
+    if (!(await askFamilyCode("Code famille"))) { device = { ...DEV_DEFAULT }; saveDevice(); data = backup; return roleChooser(); }
+  }
+  if (!data.members.length) { toast("Pas encore de membres : un parent doit d'abord configurer l'app."); return; }
+  await new Promise(r => chooseMe(r));
+}
+async function startFlow() {
+  if (!device.set) await roleChooser(); else await Sync.start();
+  if (isParent() && !pinIsStrong()) {
+    if (data.pin) toast("Pour plus de sécurité, choisis un nouveau code (6 chiffres minimum).");
+    await new Promise(r => createPin(r, true));
+  }
+  if (isParent() && Sync.available() && !device.family) { device.family = genFamilyCode(); saveDevice(); await Sync.start(); await showFamilyCode(); }
+  if (isParent() && (!data.members || !data.members.length)) showSetupWizard();
+  checkMonth(); runRecurring(); applyRole(); maybeShowCongrats();
+  if (device.set && !isParent() && data.members.length && !meValid()) chooseMe(() => applyRole());
+}
+
+function updateLockTimer() {
+  const el = document.getElementById("lockTimer"); if (!el) return;
+  const temp = isParent() && device.base !== "parent";
+  el.textContent = temp ? Math.max(1, Math.ceil((device.until - Date.now()) / 60000)) + " min" : "";
+  const lb = document.getElementById("lockBtn");
+  if (lb) lb.title = temp ? "Mode parent temporaire : se referme tout seul" : "";
+}
+setInterval(updateLockTimer, 15000);
+
+let roleTimer;
+function applyRole() {
+  const p = isParent();
+  document.body.classList.toggle("parent", p);
+  document.body.classList.toggle("kid", !p);
+  const ic = document.getElementById("lockIcon"), lb = document.getElementById("lockLbl");
+  if (ic) { ic.textContent = p ? "🔒" : "🔓"; lb.textContent = p ? "Verrouiller" : "Mode parent"; }
+  clearTimeout(roleTimer);
+  if (p && device.base !== "parent") roleTimer = setTimeout(applyRole, Math.max(1000, device.until - Date.now() + 300));
+  if (!p) document.getElementById("settingsOverlay").classList.remove("active");
+  buildTabbar(); setTab(currentTab, true);
+  updateLockTimer();
+  runMissions();
+  renderAll();
+  notifyRequests();
+  notifyProgress();
+  notifyTasks();
+}
+
+// ===== Phase 6 : statistiques avancées =====
+let statsPeriod = "week", statsChild = "", historyFilter = "", historyLimit = 30;
+const PERIODS = [["week", "Semaine"], ["month", "Mois"], ["all", "Total"]];
+const segHtml = (items, cur, attr) => items.map(([k, l]) => `<button class="${k === cur ? "on" : ""}" data-${attr}="${esc(k)}">${esc(l)}</button>`).join("");
+const xpOfH = h => (h.xp !== undefined ? h.xp : h.points) || 0;
+const fmtDate = iso => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }   // lundi 00:00
+function inPeriod(iso, period) {
+  if (period === "all") return true;
+  const t = new Date(iso || ""); if (isNaN(t)) return false;
+  const now = new Date();
+  if (period === "month") return mkey(t) === mkey(now);
+  const ws = weekStart(now), we = new Date(ws); we.setDate(we.getDate() + 7);
+  return t >= ws && t < we;
+}
+// Chiffres par membre sur une période : XP, tâches, jours parfaits, récompenses, sanctions, demandes validées/refusées
+function periodStats(period) {
+  const S = {};
+  data.members.forEach(m => { S[m.name] = { xp: 0, tasks: 0, bonus: 0, rewards: 0, penalties: 0, ok: 0, refused: 0 }; });
+  data.history.forEach(h => { const s = S[h.person]; if (!s || !inPeriod(h.iso, period)) return; s.xp += xpOfH(h); if (h.bonus) s.bonus++; else s.tasks++; });
+  data.rewardLog.forEach(r => { const s = S[r.person]; if (s && inPeriod(r.iso, period)) s.rewards++; });
+  data.penalties.forEach(p => { const s = S[p.person]; if (s && (period === "all" || (p.iso && inPeriod(p.iso, period)))) s.penalties++; });
+  data.requests.forEach(r => { const s = S[r.person]; if (!s || !r.doneIso || !inPeriod(r.doneIso, period)) return; if (r.status === "approved") s.ok++; else if (r.status === "refused") s.refused++; });
+  if (period === "all") Object.entries(data.historyBase || {}).forEach(([n, b]) => { const s = S[n]; if (s) { s.xp += b.xp; s.tasks += b.tasks; s.bonus += b.bonus; } });
+  return S;
+}
+const topOf = (obj, n) => Object.entries(obj).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);
+
+function renderStats() {
+  const seg = document.getElementById("statsSeg");
+  if (!seg) return;
+  const P = isParent(), me = meValid() ? device.me : null, now = new Date(), ws = weekStart(now);
+  seg.innerHTML = segHtml(PERIODS, statsPeriod, "p");
+  document.getElementById("statsPeriodLabel").textContent = statsPeriod === "week"
+    ? "Semaine du " + ws.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })
+    : statsPeriod === "month" ? monthLabel(mkey(now)) : "Depuis le début";
+  const S = periodStats(statsPeriod);
+  const pool = data.members.filter(m => m.role === "child"), list = pool.length ? pool : data.members, names = list.map(m => m.name);
+
+  // classement
+  const rows = list.map(m => ({ m, s: S[m.name] })).sort((a, b) => b.s.xp - a.s.xp || b.s.tasks - a.s.tasks);
+  const max = Math.max(...rows.map(r => r.s.xp), 1), last = data.heroes[data.heroes.length - 1];
+  document.getElementById("statsRank").innerHTML = (rows.some(r => r.s.xp > 0) ? rows.map((r, i) => {
+    const mine = !P && r.m.name === me;
+    return `<div class="rank-row${mine ? " me" : ""}"><span class="rank-medal">${r.s.xp > 0 ? (["🥇", "🥈", "🥉"][i] || i + 1) : "▫️"}</span>${avatarOf(r.m)}
+      <div class="rank-main"><div class="rank-name">${esc(r.m.name)}${mine ? " (toi)" : ""}</div><div class="xp"><i style="width:${Math.round(r.s.xp / max * 100)}%"></i></div>
+      <div class="item-sub">${r.s.tasks} tâche${plural(r.s.tasks)} terminée${plural(r.s.tasks)}</div></div><strong class="rank-pts">${fmtN(r.s.xp)} XP</strong></div>`;
+  }).join("") : emptyMsg("Pas encore d'XP sur cette période."))
+    + (last ? `<div class="item-sub" style="margin-top:.5rem">🏅 Héros de ${esc(last.label)} : ${esc(last.names.join(" & "))}</div>` : "");
+
+  // XP gagnée par semaine (8 dernières semaines)
+  document.getElementById("statsChildPick").innerHTML = P ? segHtml([["", "Tous"], ...names.map(n => [n, n])], statsChild, "c") : "";
+  const who = P ? statsChild : (me || "");
+  const weeks = []; for (let i = 7; i >= 0; i--) { const d = new Date(ws); d.setDate(d.getDate() - 7 * i); weeks.push(d); }
+  const vals = weeks.map(d => {
+    const e = new Date(d); e.setDate(e.getDate() + 7); let sum = 0;
+    data.history.forEach(h => { const t = new Date(h.iso || ""); if (isNaN(t) || t < d || t >= e) return; if (who ? h.person === who : names.includes(h.person)) sum += xpOfH(h); });
+    return sum;
+  });
+  const vmax = Math.max(...vals, 1);
+  document.getElementById("statsChartTitle").textContent = "📈 XP gagnée par semaine" + (who ? " · " + who : "");
+  document.getElementById("statsChart").innerHTML = weeks.map((d, i) =>
+    `<div class="bar-col${i === 7 ? " now" : ""}"><div class="bar-val">${vals[i] ? fmtN(vals[i]) : ""}</div><div class="bar-wrap"><div class="bar" style="height:${Math.round(vals[i] / vmax * 100)}%"></div></div><div class="bar-lab">${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</div></div>`).join("");
+
+  // tableau de bord parent
+  const dash = document.getElementById("statsDashBody");
+  if (!P) { dash.innerHTML = ""; return; }
+  const ks = list.map(m => ({ m, s: S[m.name] }));
+  const active = [...ks].sort((a, b) => b.s.tasks - a.s.tasks || b.s.xp - a.s.xp)[0];
+  const tc = {}; data.history.forEach(h => { if (!h.bonus && S[h.person] && inPeriod(h.iso, statsPeriod)) tc[h.name] = (tc[h.name] || 0) + 1; });
+  const rc = {}; data.rewardLog.forEach(r => { if (S[r.person] && inPeriod(r.iso, statsPeriod)) rc[r.reward] = (rc[r.reward] || 0) + 1; });
+  const topT = topOf(tc, 5), topR = topOf(rc, 1)[0];
+  const rate = s => { const d = s.ok + s.refused; return d ? Math.round(s.ok / d * 100) + " %" : "—"; };
+  dash.innerHTML = `
+    <div class="dash-row"><span>🔥 Enfant le plus actif</span><strong>${active && active.s.tasks ? esc(active.m.name) + " · " + active.s.tasks + " tâche" + plural(active.s.tasks) : "—"}</strong></div>
+    <div class="dash-row"><span>🎁 Récompense la plus utilisée</span><strong>${topR ? esc(topR[0]) + " · " + topR[1] + " fois" : "—"}</strong></div>
+    <div class="dash-row" style="display:block"><span>✅ Tâches les plus réalisées</span><div class="dash-top">${topT.length ? topT.map(([n, c]) => `<div>${esc(n)} <strong>×${c}</strong></div>`).join("") : "<div>—</div>"}</div></div>`
+    + ks.map(({ m, s }) => `<div class="item" style="margin-top:.6rem"><div class="item-top"><div class="who">${avatarOf(m)}<div class="item-title">${esc(m.name)}</div></div><span class="pts">${fmtN(s.xp)} XP</span></div>
+      <div class="dash-grid"><div><b>${s.tasks}</b><small>tâche${plural(s.tasks)}</small></div><div><b>${rate(s)}</b><small>validées${s.ok + s.refused ? " " + s.ok + "/" + (s.ok + s.refused) : ""}</small></div>
+      <div><b>${s.rewards}</b><small>récompense${plural(s.rewards)}</small></div><div><b>${s.penalties}</b><small>sanction${plural(s.penalties)}</small></div><div><b>${s.bonus}</b><small>🌟 parfaits</small></div></div></div>`).join("");
+}
+
+// Au-delà de 3 000 lignes, les 500 plus anciennes sont résumées par enfant (les totaux restent justes)
+const HISTORY_MAX = 3000, HISTORY_CUT = 500;
+function compactHistory() {
+  if (!isParent() || data.history.length <= HISTORY_MAX) return false;
+  const old = data.history.splice(0, HISTORY_CUT);
+  data.historyBase = data.historyBase || {};
+  old.forEach(h => {
+    const b = data.historyBase[h.person] = data.historyBase[h.person] || { xp: 0, tasks: 0, bonus: 0 };
+    b.xp += xpOfH(h); if (h.bonus) b.bonus++; else b.tasks++;
+  });
+  return true;
+}
+
+// ----- historique des validations -----
+function historyEvents() {
+  const ev = [];
+  data.history.forEach(h => { if (h.iso) ev.push({ t: h.iso, kind: h.bonus ? "bonus" : "task", person: h.person, label: h.name, val: h.bonus ? "+" + h.xp + " XP" : "+" + fmtN(h.points) + " pt" + plural(h.points) }); });
+  data.rewardLog.forEach(r => ev.push({ t: r.iso, kind: "reward", person: r.person, label: r.reward, val: "−" + fmtN(r.points) + " pt" + plural(r.points) }));
+  data.requests.forEach(r => { if (r.status === "refused" && r.doneIso) ev.push({ t: r.doneIso, kind: "refused", person: r.person, label: r.label, val: "refusée" + (r.note ? " · " + r.note : "") }); });
+  data.penalties.forEach(p => { if (p.iso) ev.push({ t: p.iso, kind: "penalty", person: p.person, label: p.reason, val: "−" + fmtN(p.points) + " pt" + plural(p.points) }); });
+  return ev.sort((a, b) => (a.t < b.t ? 1 : -1));
+}
+const EV_ICON = { task: "✅", bonus: "🌟", reward: "🎁", refused: "❌", penalty: "⚠️" };
+function renderHistory() {
+  const box = document.getElementById("historyList");
+  if (!box) return;
+  const P = isParent(), me = meValid() ? device.me : null;
+  document.getElementById("historyFilter").innerHTML = P ? segHtml([["", "Tous"], ...data.members.filter(m => m.role === "child").map(m => [m.name, m.name])], historyFilter, "f") : "";
+  const ev = historyEvents().filter(e => P ? (!historyFilter || e.person === historyFilter) : (e.person === me && e.kind !== "penalty"));
+  const shown = ev.slice(0, historyLimit);
+  box.innerHTML = shown.length ? shown.map(e =>
+    `<div class="item row"><div><div class="item-title">${EV_ICON[e.kind]} ${esc(e.label)}</div><div class="item-sub">${esc(e.person)} · ${esc(fmtDate(e.t))}</div></div><span class="pts${e.kind === "refused" || e.kind === "penalty" || e.kind === "reward" ? " minus" : ""}">${esc(e.val)}</span></div>`).join("")
+    : emptyMsg("Rien pour l'instant.");
+  const more = document.getElementById("historyMore");
+  more.classList.toggle("no-data", ev.length <= shown.length);
+  more.textContent = "Voir plus (" + (ev.length - shown.length) + ")";
+}
+
+// ===== Phase 5 : gamification (XP, niveaux 1 à 50, badges, missions quotidiennes) =====
+const MAX_LEVEL = 50;
+const DAILY_BONUS_XP = 5;
+const DEFAULT_LEVELS = [
+  { min: 1, title: "Débutant" }, { min: 5, title: "Apprenti du foyer" }, { min: 10, title: "Super aide" },
+  { min: 20, title: "Pilier du foyer" }, { min: 30, title: "Héros du foyer" }, { min: 45, title: "Légende du foyer" }
+];
+const DEFAULT_BADGES = [
+  { min: 20, name: "Ranger débutant" }, { min: 100, name: "Super assistant" },
+  { min: 400, name: "Maître du ménage" }, { min: 1200, name: "Héros familial" }
+];
+const fmtN = n => Math.round(n * 10) / 10;
+const xpOf = name => (data.xp && data.xp[name]) || 0;
+// XP nécessaire pour passer du niveau n au niveau n+1 (réglable dans les paramètres)
+const xpNeed = n => Math.max(1, Math.round((data.xpBase || 8) + (data.xpStep ?? 1.6) * (n - 1)));
+function levelInfo(xp) {
+  let lvl = 1, rest = Math.max(0, xp);
+  while (lvl < MAX_LEVEL && rest >= xpNeed(lvl)) { rest -= xpNeed(lvl); lvl++; }
+  const max = lvl >= MAX_LEVEL, need = max ? 0 : xpNeed(lvl);
+  return { level: lvl, into: rest, need, max, pct: max ? 100 : Math.floor(rest / need * 100), title: titleFor(lvl) };
+}
+function titleFor(lvl) {
+  const L = [...data.levels].sort((a, b) => a.min - b.min);
+  let t = L[0] ? L[0].title : "";
+  L.forEach(l => { if (lvl >= l.min) t = l.title; });
+  return t;
+}
+const levelAtXp = xp => levelInfo(xp).level;
+function levelCell(xp) {
+  const L = levelInfo(xp);
+  const txt = L.max ? "Niveau max 🏆" : fmtN(L.into) + " / " + L.need + " XP";
+  return `<div class="lvl"><span class="badge badge-level">Niveau ${L.level} · ${esc(L.title)}</span><div class="xp"><i style="width:${L.pct}%"></i></div><small>${txt}</small></div>`;
+}
+function nextBadge(xp) {
+  const b = [...data.badges].sort((a, c) => a.min - c.min).find(x => x.min > xp);
+  return b ? `🏅 Prochain badge : ${esc(b.name)} (encore ${fmtN(b.min - xp)} XP)` : "";
+}
+// Anciennes données (avant la phase 5) : les points gagnés deviennent de l'XP, les paliers deviennent des niveaux
+function migrateV5() {
+  let ch = false;
+  if (!data.xp || typeof data.xp !== "object") {
+    data.xp = {};
+    const sums = {};
+    (data.history || []).forEach(h => { sums[h.person] = (sums[h.person] || 0) + (h.points || 0); });
+    (data.members || []).forEach(m => { data.xp[m.name] = Math.max(data.points[m.name] || 0, sums[m.name] || 0); });
+    ch = true;
+  }
+  if (!data.levelsV5) {
+    const oldL = JSON.stringify(data.levels.map(l => [l.min, l.title]));
+    if (oldL === JSON.stringify([[0, "Débutant"], [10, "Apprenti du foyer"], [25, "Super aide"], [40, "Pilier du foyer"], [60, "Héros du foyer"]])) data.levels = structuredClone(DEFAULT_LEVELS);
+    else data.levels = data.levels.map(l => ({ ...l, min: Math.max(1, levelAtXp(l.min)) }));
+    data.levels.sort((a, b) => a.min - b.min);
+    if (data.levels[0]) data.levels[0].min = 1;
+    const oldB = JSON.stringify(data.badges.map(b => [b.min, b.name]));
+    if (oldB === JSON.stringify([[10, "Assidu"], [25, "Fiable"], [40, "Exemplaire"], [60, "Héros"]])) data.badges = structuredClone(DEFAULT_BADGES);
+    data.levelsV5 = true; ch = true;
+  }
+  ["missions", "rewardLog"].forEach(k => { if (!Array.isArray(data[k])) { data[k] = []; ch = true; } });
+  ["missionDone", "bonusDay", "historyBase"].forEach(k => { if (!data[k] || typeof data[k] !== "object") { data[k] = {}; ch = true; } });
+  return ch;
+}
+
+// ----- missions quotidiennes -----
+function missionProgress(person, day) {
+  const left = data.tasks.filter(t => t.mission && t.for === person && t.day === day).length;
+  const done = Object.keys(data.missionDone).filter(k => k.startsWith(day + "|" + person + "|")).length;
+  return { left, done, total: left + done };
+}
+// Chaque jour, une mission par enfant (celles non faites la veille disparaissent, sauf si une validation est en attente)
+function runMissions() {
+  if (!device.set) return;
+  const today = dkey(new Date());
+  let ch = false;
+  const before = data.tasks.length;
+  data.tasks = data.tasks.filter(t => !(t.mission && t.day && t.day < today && !pendingReq("task", t.id)));
+  if (data.tasks.length !== before) ch = true;
+  Object.keys(data.missionDone).forEach(k => { if (k.split("|")[0] < today) { delete data.missionDone[k]; ch = true; } });
+  data.members.filter(m => m.role === "child").forEach(k => data.missions.forEach(ms => {
+    if (data.tasks.some(t => t.mission && t.day === today && t.for === k.name && t.mid === ms.id)) return;
+    if (data.missionDone[today + "|" + k.name + "|" + ms.id]) return;
+    data.tasks.push({ id: "m|" + today + "|" + k.name + "|" + ms.id, name: ms.name, points: ms.points, done: false, mission: true, mid: ms.id, for: k.name, day: today });
+    ch = true;
+  }));
+  if (ch) saveData(data);
+}
+// +5 XP quand toutes les missions du jour d'un enfant sont validées
+function awardDailyBonus(person, day) {
+  if (!requireParent()) return false;
+  if (!day || data.bonusDay[person] === day) return false;
+  const p = missionProgress(person, day);
+  if (p.left > 0 || p.done === 0) return false;
+  data.xp[person] = xpOf(person) + DAILY_BONUS_XP;
+  data.history.push({ name: "🌟 Bonus missions du jour", person, points: 0, xp: DAILY_BONUS_XP, bonus: true, iso: new Date().toISOString(),
+    date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) });
+  data.bonusDay[person] = day;
+  return true;
+}
+function undoDailyBonus(person, day) {
+  if (!requireParent()) return;
+  if (data.bonusDay[person] !== day) return;
+  data.xp[person] = Math.max(0, xpOf(person) - DAILY_BONUS_XP);
+  for (let i = data.history.length - 1; i >= 0; i--) { const h = data.history[i]; if (h.bonus && h.person === person) { data.history.splice(i, 1); break; } }
+  delete data.bonusDay[person];
+}
+function renderHomeMissions() {
+  const card = document.getElementById("homeMissionsCard"), box = document.getElementById("homeMissions");
+  if (!card) return;
+  const P = isParent(), me = meValid() ? device.me : null, today = dkey(new Date());
+  if (!data.missions.length || (!P && !me)) { card.classList.add("no-data"); return; }
+  card.classList.remove("no-data");
+  const sub = document.getElementById("homeMissionsSub");
+  if (P) {
+    const kids = data.members.filter(m => m.role === "child");
+    sub.textContent = "Bonus +" + DAILY_BONUS_XP + " XP";
+    box.innerHTML = kids.length ? kids.map(k => {
+      const mp = missionProgress(k.name, today), pct = mp.total ? Math.round(mp.done / mp.total * 100) : 0;
+      return `<div class="rank-row">${avatarOf(k)}<div class="rank-main"><div class="rank-name">${esc(k.name)} · ${mp.done}/${mp.total}</div><div class="xp"><i style="width:${pct}%"></i></div></div><strong>${data.bonusDay[k.name] === today ? "🌟" : ""}</strong></div>`;
+    }).join("") : emptyMsg("Aucun enfant dans la famille.");
+    return;
+  }
+  const mp = missionProgress(me, today), pct = mp.total ? Math.round(mp.done / mp.total * 100) : 0;
+  sub.textContent = mp.done + "/" + mp.total;
+  const mine = data.tasks.map((t, i) => ({ t, i })).filter(x => x.t.mission && x.t.for === me && x.t.day === today);
+  const got = data.bonusDay[me] === today;
+  box.innerHTML = mp.total === 0 ? emptyMsg("Pas de mission aujourd'hui.") :
+    `<div class="xp"><i style="width:${pct}%"></i></div>
+     <div class="item-sub" style="margin:.4rem 0 .6rem">${got ? "🌟 Bonus du jour gagné : +" + DAILY_BONUS_XP + " XP !" : "🌟 Termine toutes tes missions : +" + DAILY_BONUS_XP + " XP bonus"}</div>
+     <div class="cards">${mine.map(x => taskCard(x.t, x.i, true)).join("") || emptyMsg("Bravo, toutes tes missions sont faites ! 🎉")}</div>`;
+}
+function visibleTasks() {
+  const me = meValid() ? device.me : null;
+  return data.tasks.map((t, i) => ({ t, i })).filter(x => isParent() || !x.t.for || x.t.for === me)
+    .sort((a, b) => (b.t.mission ? 1 : 0) - (a.t.mission ? 1 : 0));
+}
+// Niveau gagné / badge débloqué : l'enfant le voit, même si le parent a validé pendant son absence
+function notifyProgress() {
+  if (!device.set || isParent() || !meValid()) return;
+  const xp = xpOf(device.me), L = levelInfo(xp), bd = data.badges.filter(b => xp >= b.min).map(b => b.name);
+  const key = "fqProg:" + device.me;
+  let st = null; try { st = JSON.parse(localStorage.getItem(key)); } catch { }
+  localStorage.setItem(key, JSON.stringify({ lv: L.level, bd }));
+  if (!st) return;
+  const msgs = [];
+  if (L.level > st.lv) msgs.push("🆙 Niveau " + L.level + " ! " + L.title);
+  bd.filter(n => !st.bd.includes(n)).forEach(n => msgs.push("🏅 Nouveau badge : " + n));
+  const base = document.querySelector(".reward-animation") ? 1400 : 0;
+  msgs.forEach((m, i) => { notify(m, "", "progress-" + i); setTimeout(() => showRewardAnimation(m), base + i * 1500); });
+}
+
+// ----- réglages : missions et courbe d'XP -----
+function renderSettingsMissions() {
+  const list = document.getElementById("settingsMissionsList");
+  if (!list) return;
+  list.innerHTML = data.missions.length ? data.missions.map((m, i) =>
+    `<div class="settings-item"><div class="settings-item-main"><div><div><strong>${esc(m.name)}</strong></div><div class="settings-item-meta">${m.points} pt${plural(m.points)} · pour chaque enfant, chaque jour</div></div></div>
+     <div class="settings-actions"><button class="btn btn-secondary" onclick="editMission(${i})">Modifier</button><button class="btn btn-danger" onclick="deleteMission(${i})">Supprimer</button></div></div>`
+  ).join("") : '<div class="settings-item-meta">Aucune mission pour le moment.</div>';
+}
+function afterMissionChange() { runMissions(); saveData(data); renderSettingsMissions(); renderTasks(); renderHome(); }
+function addMission() {
+  if (!requireParent()) return;
+  const name = document.getElementById("missionNameInput").value.trim(), pts = parseFloat(document.getElementById("missionPointsInput").value);
+  if (!name || !validPts(pts)) { toast("Il faut un nom et des points (0,5 ou un nombre entier)."); return; }
+  data.missions.push({ id: uid(), name, points: pts });
+  document.getElementById("missionNameInput").value = ""; document.getElementById("missionPointsInput").value = "";
+  afterMissionChange();
+}
+function addExampleMissions() {
+  if (!requireParent()) return;
+  ["Ranger sa chambre", "Mettre la table", "Préparer son sac"].forEach(n => { if (!data.missions.some(m => m.name === n)) data.missions.push({ id: uid(), name: n, points: 1 }); });
+  afterMissionChange();
+  toast("Missions d'exemple ajoutées 🎯");
+}
+function editMission(i) {
+  if (!requireParent()) return;
+  const m = data.missions[i]; if (!m) return;
+  editDialog("Modifier la mission", [{ k: "name", label: "Nom de la mission", v: m.name }, { k: "pts", label: "Points", v: m.points, num: true }], v => {
+    const pts = parseFloat(v.pts);
+    if (!v.name) return "Donne un nom à la mission.";
+    if (!validPts(pts)) return "Points : 0,5 ou un nombre entier.";
+    m.name = v.name; m.points = pts;
+    data.tasks.filter(t => t.mission && t.mid === m.id).forEach(t => { t.name = m.name; t.points = m.points; });
+    afterMissionChange();
+  });
+}
+function deleteMission(i) {
+  if (!requireParent()) return;
+  const m = data.missions[i]; if (!m) return;
+  data.tasks.filter(t => t.mission && t.mid === m.id).forEach(t => cancelRequestsFor("task", t.id, "Mission supprimée"));
+  data.tasks = data.tasks.filter(t => !(t.mission && t.mid === m.id));
+  data.missions.splice(i, 1);
+  afterMissionChange();
+}
+function setXpCurve() {
+  if (!requireParent()) return;
+  const b = parseFloat(document.getElementById("xpBaseInput").value), s = parseFloat(document.getElementById("xpStepInput").value);
+  if (!(b >= 1 && b <= 100) || !(s >= 0 && s <= 20)) { toast("XP du niveau 2 : 1 à 100 · augmentation : 0 à 20."); renderSettingsLevelsInfo(); return; }
+  data.xpBase = b; data.xpStep = s;
+  saveData(data); renderSettingsLevelsInfo(); renderFamily();
+}
+
+// ===== Phase 8 : centre de notifications (dans l'app + notifications du téléphone) =====
+const NOTIF_KEY = "fqNotifs", NOTIF_PREF = "fqNotifOs";
+const loadNotifs = () => { try { return JSON.parse(localStorage.getItem(NOTIF_KEY)) || []; } catch { return []; } };
+const saveNotifs = l => localStorage.setItem(NOTIF_KEY, JSON.stringify(l.slice(-50)));
+const osSupported = () => typeof Notification !== "undefined";
+const osEnabled = () => osSupported() && Notification.permission === "granted" && localStorage.getItem(NOTIF_PREF) !== "off";
+
+function updateBell() {
+  const el = document.getElementById("bellBadge");
+  if (!el) return;
+  const n = loadNotifs().filter(x => !x.read).length;
+  el.textContent = n > 9 ? "9+" : n ? String(n) : "";
+}
+// Affiche une notification du téléphone (service worker si possible, sinon l'API directe)
+async function osShow(title, body, tag) {
+  try {
+    const opts = { body: body || "", icon: "icon-192.png", badge: "icon-192.png", tag: tag || "fq", data: { url: "./index.html" } };
+    const reg = navigator.serviceWorker && navigator.serviceWorker.controller ? await navigator.serviceWorker.ready : null;
+    if (reg && reg.showNotification) await reg.showNotification(title, opts);
+    else new Notification(title, opts);
+  } catch (e) { console.error("Notification :", e); }
+}
+// Garde la trace dans le centre ; si l'app est en arrière-plan, prévient aussi le téléphone
+function notify(title, body, tag) {
+  const l = loadNotifs();
+  l.push({ id: uid(), t: new Date().toISOString(), title, body: body || "", read: false });
+  saveNotifs(l); updateBell();
+  if (osEnabled() && document.hidden) osShow(title, body, tag);
+}
+async function enableOsNotifs() {
+  try {
+    const p = await Notification.requestPermission();
+    if (p === "granted") { localStorage.setItem(NOTIF_PREF, "on"); await osShow("Notifications activées ✅", "Tu seras prévenu ici et sur ton téléphone.", "test"); }
+  } catch (e) { console.error(e); }
+}
+function openNotifPanel() {
+  dialog("", (box, close) => {
+    const paint = () => {
+      const list = loadNotifs().slice().reverse().slice(0, 30);
+      const perm = osSupported() ? Notification.permission : "unsupported", on = osEnabled();
+      let state, btn = "";
+      if (perm === "unsupported") state = "Ce navigateur n'affiche pas les notifications du téléphone. Les alertes restent visibles ici et dans l'application.";
+      else if (perm === "denied") state = "Les notifications sont bloquées pour cette application : autorise-les dans les réglages du navigateur ou du téléphone.";
+      else if (on) { state = "✅ Notifications du téléphone actives : elles s'affichent quand l'application est en arrière-plan."; btn = '<button class="btn btn-secondary" data-n="off">🔕 Désactiver sur ce téléphone</button>'; }
+      else { state = "Active les notifications pour être prévenu même quand l'application est en arrière-plan."; btn = '<button class="btn btn-primary" data-n="on">🔔 Activer les notifications</button>'; }
+      box.innerHTML = `<h3>🔔 Notifications</h3><div class="item-sub">${state}</div>${btn}
+        <div class="cards" style="margin-top:0.8rem">${list.length ? list.map(n =>
+          `<div class="item row${n.read ? "" : " me"}"><div><div class="item-title">${esc(n.title)}</div>${n.body ? `<div class="item-sub">${esc(n.body)}</div>` : ""}<div class="item-sub">${esc(fmtDate(n.t))}</div></div></div>`).join("") : emptyMsg("Rien de nouveau pour l'instant.")}</div>
+        <button class="btn btn-secondary" data-n="close">Fermer</button>`;
+    };
+    saveNotifs(loadNotifs().map(n => ({ ...n, read: true }))); updateBell();
+    paint();
+    box.onclick = async e => {
+      const b = e.target.closest("button[data-n]"); if (!b) return;
+      if (b.dataset.n === "close") close();
+      else if (b.dataset.n === "off") { localStorage.setItem(NOTIF_PREF, "off"); paint(); }
+      else if (b.dataset.n === "on") { await enableOsNotifs(); paint(); }
+    };
+  });
+}
+// Nouvelles tâches / missions pour l'enfant (silencieux au tout premier lancement)
+function notifyTasks() {
+  if (!device.set || isParent() || !meValid()) return;
+  const key = "fqSeenTasks:" + device.me;
+  let seen = null; try { seen = JSON.parse(localStorage.getItem(key)); } catch { }
+  const first = !Array.isArray(seen), set = new Set(first ? [] : seen);
+  const mine = data.tasks.filter(t => !t.for || t.for === device.me);
+  const fresh = mine.filter(t => !set.has(t.id));
+  mine.forEach(t => set.add(t.id));
+  localStorage.setItem(key, JSON.stringify([...set].slice(-300)));
+  if (first || !fresh.length) return;
+  const ms = fresh.filter(t => t.mission), ts = fresh.filter(t => !t.mission);
+  if (ms.length) notify(ms.length > 1 ? "🎯 " + ms.length + " nouvelles missions du jour" : "🎯 Nouvelle mission du jour", ms.map(t => t.name).join(", "), "missions");
+  ts.slice(0, 5).forEach(t => notify("🆕 Nouvelle tâche", t.name + " (" + fmtN(t.points) + " pt" + plural(t.points) + ")", "task-" + t.id));
+  if (ts.length > 5) notify("🆕 " + (ts.length - 5) + " autres nouvelles tâches", "", "tasks-more");
+}
+
+// ===== Phase 9 : PWA avancée (installation, mise à jour automatique, raccourcis) =====
+const APP_VERSION = "2.9";
+const TAB_IDS = ["home", "tasks", "shop", "family"];
+let deferredInstall = null, swReg = null, lastUpdateCheck = 0, reloading = false;
+const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const installDismissed = () => Number(localStorage.getItem("fqInstallDismiss") || 0) > Date.now();
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; renderInstall(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; toast("FamiliQuest est installée 🎉"); renderInstall(); });
+
+function renderInstall() {
+  const card = document.getElementById("installCard");
+  if (!card) return;
+  let msg = "", status;
+  const can = !!deferredInstall && !isStandalone();
+  if (isStandalone()) status = "✅ Installée sur ce téléphone.";
+  else if (can) { msg = "Installe FamiliQuest sur l'écran d'accueil : elle s'ouvre comme une vraie application, même sans réseau."; status = "Prête à installer."; }
+  else if (isIos()) { msg = "Pour installer : appuie sur Partager, puis « Sur l'écran d'accueil »."; status = "iPhone : Partager › Sur l'écran d'accueil."; }
+  else status = "Le navigateur la proposera (menu ⋮ › Installer l'application).";
+  card.classList.toggle("no-data", isStandalone() || !(can || isIos()) || installDismissed());
+  document.getElementById("installText").textContent = msg;
+  document.getElementById("installCardBtn").classList.toggle("no-data", !can);
+  document.getElementById("installBtn").classList.toggle("no-data", !can);
+  document.getElementById("installStatusText").textContent = status;
+  document.getElementById("appVersionText").textContent = "Version " + APP_VERSION + " · mises à jour automatiques";
+}
+async function installApp() {
+  if (!deferredInstall) return;
+  const e = deferredInstall; e.prompt();
+  try { await e.userChoice; } catch { }
+  deferredInstall = null; renderInstall();
+}
+function dismissInstall() { localStorage.setItem("fqInstallDismiss", String(Date.now() + 14 * 864e5)); renderInstall(); }
+
+// Mise à jour : le nouveau service worker prend la main tout seul ; on recharge dès que c'est sans risque
+function canReloadNow() {
+  const a = document.activeElement;
+  return !document.querySelector(".sheet") && !document.getElementById("settingsOverlay").classList.contains("active") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function reloadForUpdate() {
+  if (reloading) return;
+  reloading = true;
+  try { sessionStorage.setItem("fqUpdated", "1"); } catch { }
+  location.reload();
+}
+function showUpdateBanner() { const b = document.getElementById("updateBanner"); if (b) b.classList.remove("no-data"); }
+function checkForUpdate(manual) {
+  if (!swReg) { if (manual) toast("Les mises à jour automatiques ne sont pas disponibles ici."); return; }
+  lastUpdateCheck = Date.now();
+  swReg.update()
+    .then(() => { if (manual) toast(swReg.installing || swReg.waiting ? "Mise à jour trouvée, installation…" : "Tu as la dernière version ✅ (" + APP_VERSION + ")"); })
+    .catch(() => { if (manual) toast("Impossible de vérifier : pas de réseau ?"); });
+}
+
+// ===== Phase 3 : notifications visuelles des demandes =====
+// Le parent est prévenu d'une nouvelle demande ; l'enfant voit sa validation (ou son refus), même s'il avait fermé l'app.
+const SEEN_KEY = "fqSeenReq";
+function notifyRequests() {
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN_KEY)); } catch { }
+  const first = !Array.isArray(seen);
+  const set = new Set(first ? [] : seen);
+  const fresh = data.requests.filter(r => !set.has(r.id + ":" + r.status));
+  data.requests.forEach(r => set.add(r.id + ":" + r.status));
+  localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-400)));
+  if (first || !device.set || !fresh.length) return;
+  if (isParent()) {
+    const news = fresh.filter(r => r.status === "pending");
+    if (news.length) toast(news.length === 1 ? "🔔 " + news[0].person + " : " + news[0].label : "🔔 " + news.length + " nouvelles demandes à valider");
+    news.slice(0, 5).forEach(r => r.kind === "task"
+      ? notify("✅ " + r.person + " a terminé une tâche", r.label + " (+" + fmtN(r.points) + " pt" + plural(r.points) + ")", "req-" + r.id)
+      : notify("🎁 " + r.person + " demande une récompense", r.label + " (" + fmtN(r.points) + " pt" + plural(r.points) + ")", "req-" + r.id));
+    if (news.length > 5) notify("🔔 " + (news.length - 5) + " autres demandes à valider", "", "req-more");
+    return;
+  }
+  if (!meValid()) return;
+  const mine = fresh.filter(r => r.person === device.me);
+  const ok = mine.filter(r => r.status === "approved"), no = mine.filter(r => r.status === "refused");
+  ok.forEach(r => r.kind === "task"
+    ? notify("🎉 Validé : " + r.label, "+" + fmtN(r.points) + " point" + plural(r.points), "dec-" + r.id)
+    : notify("🎁 Accordé : " + r.label, "Profites-en !", "dec-" + r.id));
+  no.forEach(r => notify("❌ Refusé : " + r.label, r.note || "", "dec-" + r.id));
+  if (ok.length) {
+    const pts = ok.filter(r => r.kind === "task").reduce((s, r) => s + r.points, 0);
+    const txt = ok.length > 1 ? "🎉 " + ok.length + " demandes validées !" + (pts ? " +" + pts + " pt" + plural(pts) : "")
+      : ok[0].kind === "task" ? "🎉 +" + ok[0].points + " pt" + plural(ok[0].points) + " : " + ok[0].label : "🎁 Accordé : " + ok[0].label + " !";
+    showRewardAnimation(txt);
+  }
+  if (no.length) {
+    const msg = no.length > 1 ? "❌ " + no.length + " demandes refusées" : "❌ " + no[0].label + " : refusée" + (no[0].note ? " (" + no[0].note + ")" : "");
+    setTimeout(() => toast(msg), ok.length ? 1500 : 0);
+  }
+}
+
+// ===== Demandes des enfants (« j'ai fait » / « j'achète ») =====
+function addRequest(p) {
+  const req = { id: uid(), status: "pending", note: "", iso: new Date().toISOString(),
+    date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }),
+    synced: !Sync.available(), dirty: false, ...p };
+  data.requests.push(req);
+  saveData(data);
+  Sync.sendRequest(req);
+  renderTasks(); renderRewards(); renderRequests();
+  toast("Demande envoyée aux parents 👍", "Annuler", () => cancelRequest(req.id));
+}
+function askTask(id) {
+  if (isParent()) return;
+  needMe(() => {
+    const t = data.tasks.find(x => x.id === id); if (!t) return;
+    if (t.for && t.for !== device.me) return;
+    if (pendingReq("task", id)) { toast("Cette tâche attend déjà une validation."); return; }
+    addRequest({ kind: "task", person: device.me, label: t.name, points: t.points, ref: id });
+  });
+}
+function askReward(id) {
+  if (isParent()) return;
+  needMe(() => {
+    const r = data.rewards.find(x => x.id === id); if (!r) return;
+    if ((data.points[device.me] || 0) < r.points) { toast("Il te manque des points pour : " + r.desc); return; }
+    if (pendingReq("reward", id, device.me)) { toast("Demande déjà envoyée."); return; }
+    addRequest({ kind: "reward", person: device.me, label: r.desc, points: r.points, ref: id });
+  });
+}
+function closeRequest(r, status, note) {
+  r.status = status; r.note = note || ""; r.doneIso = new Date().toISOString();
+  Sync.updateRequest(r);
+}
+function cancelRequestsFor(kind, ref, note) {
+  data.requests.filter(r => r.status === "pending" && r.kind === kind && r.ref === ref).forEach(r => closeRequest(r, "refused", note));
+}
+function afterRequestChange() {
+  saveData(data); renderTasks(); renderRewards(); renderRequests(); renderFamily(); renderStats();
+}
+function cancelRequest(id) {
+  const r = data.requests.find(x => x.id === id);
+  if (!r || r.status !== "pending") return;
+  if (!isParent() && r.person !== device.me) return;
+  closeRequest(r, "cancelled", "");
+  afterRequestChange();
+}
+function approveRequest(id) {
+  if (!requireParent()) return;
+  const r = data.requests.find(x => x.id === id);
+  if (!r || r.status !== "pending") return;
+  const refuse = (note, msg) => { closeRequest(r, "refused", note); afterRequestChange(); toast(msg); };
+  if (!data.members.some(m => m.name === r.person)) { refuse("Membre supprimé", "Ce membre n'existe plus : demande refusée."); return; }
+  if (r.kind === "task") {
+    runMissions();
+    const t = data.tasks.find(x => x.id === r.ref);
+    if (!t) { refuse("Tâche déjà validée ou supprimée", "Cette tâche n'existe plus : demande refusée."); return; }
+    closeRequest(r, "approved", "");
+    completeTask(t, r.person);
+    afterRequestChange();
+  } else {
+    const rw = data.rewards.find(x => x.id === r.ref);
+    if (!rw) { refuse("Récompense supprimée", "Cette récompense n'existe plus : demande refusée."); return; }
+    if ((data.points[r.person] || 0) < rw.points) { toast(r.person + " n'a pas assez de points pour : " + rw.desc); return; }
+    closeRequest(r, "approved", "");
+    spendReward(r.person, rw);
+    afterRequestChange();
+  }
+}
+function refuseRequest(id) {
+  if (!requireParent()) return;
+  const r = data.requests.find(x => x.id === id);
+  if (!r || r.status !== "pending") return;
+  closeRequest(r, "refused", "");
+  afterRequestChange();
+  toast("Demande refusée.");
+}
+function renderRequests() {
+  const list = document.getElementById("requestsList");
+  if (!list) return;
+  const P = isParent(), pend = data.requests.filter(r => r.status === "pending");
+  const tab = document.querySelector('#tabbar button[data-tab="home"]');
+  if (tab) {
+    let b = tab.querySelector(".tbadge");
+    if (P && pend.length) { if (!b) { b = document.createElement("b"); b.className = "tbadge"; tab.appendChild(b); } b.textContent = pend.length; }
+    else if (b) b.remove();
+  }
+  const title = document.getElementById("requestsTitle"), sub = document.getElementById("requestsSub");
+  if (P) {
+    title.textContent = "À valider";
+    sub.textContent = pend.length ? pend.length + " demande" + plural(pend.length) : "Rien en attente";
+    list.innerHTML = pend.length ? pend.map(r => {
+      const lab = r.kind === "task"
+        ? `✅ <strong>${esc(r.person)}</strong> a fait : ${esc(r.label)} <small>+${r.points} pt${plural(r.points)}</small>`
+        : `🎁 <strong>${esc(r.person)}</strong> veut : ${esc(r.label)} <small>−${r.points} pt${plural(r.points)}</small>`;
+      return `<div class="req-row"><div>${lab}<small>${esc(r.date || "")}</small></div><div class="req-actions"><button class="btn btn-primary" data-act="ok" data-id="${r.id}">${r.kind === "task" ? "Valider" : "Accepter"}</button><button class="btn btn-danger" data-act="no" data-id="${r.id}">Refuser</button></div></div>`;
+    }).join("") : '<div class="settings-item-meta">Aucune demande pour le moment.</div>';
+  } else {
+    const mine = data.requests.filter(r => r.person === device.me && r.status !== "cancelled").slice(-8).reverse();
+    title.textContent = "Mes demandes";
+    sub.textContent = device.me ? "Salut " + device.me + " !" : "";
+    list.innerHTML = mine.length ? mine.map(r => {
+      const st = r.status === "pending" ? '<span class="req-state-pending">⏳ en attente</span>'
+        : r.status === "approved" ? '<span class="req-state-approved">✔ validée</span>'
+        : `<span class="req-state-refused">✖ refusée</span>${r.note ? " <small>" + esc(r.note) + "</small>" : ""}`;
+      const cancel = r.status === "pending" ? `<div class="req-actions"><button class="btn btn-secondary" data-act="cancel" data-id="${r.id}">Annuler</button></div>` : "";
+      return `<div class="req-row"><div>${r.kind === "task" ? "✅" : "🎁"} ${esc(r.label)} <small>${st}</small></div>${cancel}</div>`;
+    }).join("") : '<div class="settings-item-meta">Appuie sur « J\'ai terminé » dans Tâches, ou « Demander » dans Récompenses.</div>';
+  }
+}
+
+// ===== Synchronisation =====
+// ----- Firebase : SDK « compat » chargé comme un script classique (réessayable si le réseau coupe) -----
+const FB_SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
+function loadScript(url) {
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = url; s.async = false;
+    s.onload = res;
+    s.onerror = () => { s.remove(); rej(new Error("Chargement impossible : " + url)); };
+    document.head.appendChild(s);
+  });
+}
+async function loadFirebase() {
+  if (window.firebase && firebase.firestore && firebase.auth) return;
+  for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) await loadScript(FB_SDK + f);
+}
+const fbBackend = {
+  async init() {
+    if (this.db) return;
+    await loadFirebase();
+    if (!firebase.apps.length) firebase.initializeApp(FQ_FIREBASE);
+    this.db = firebase.firestore();
+    try { this.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch { }
+    await firebase.auth().signInAnonymously();
+  },
+  fam(code) { return this.db.collection("families").doc(code); },
+  async pushState(code, json, v) { await this.fam(code).set({ s: json, v }); },
+  onState(code, cb) {
+    return this.fam(code).onSnapshot(
+      snap => { if (!snap.exists) return cb(null); try { cb(JSON.parse(snap.data().s)); } catch { } },
+      e => Sync.fail(e, true));
+  },
+  async addRequest(code, req) { await this.fam(code).collection("requests").doc(req.id).set(req); },
+  async setRequest(code, id, patch) { await this.fam(code).collection("requests").doc(id).set(patch, { merge: true }); },
+  async deleteRequest(code, id) { await this.fam(code).collection("requests").doc(id).delete(); },
+  onRequests(code, cb) {
+    return this.fam(code).collection("requests").onSnapshot(qs => cb(qs.docs.map(d => d.data())), e => Sync.fail(e, true));
+  }
+};
+
+const SYNC_TXT = {
+  local: "Non configurée : l'app fonctionne sur ce téléphone seulement.",
+  connecting: "Connexion…",
+  online: "Connecté : les téléphones se synchronisent.",
+  offline: "Hors ligne : les modifications partiront au retour du réseau."
+};
+const SYNC_ICON = { local: "", connecting: "🟡", online: "🟢", offline: "🟠" };
+function updateSyncBadge() {
+  const el = document.getElementById("syncBadge");
+  if (el) { el.textContent = SYNC_ICON[Sync.state]; el.title = SYNC_TXT[Sync.state]; }
+  const t = document.getElementById("syncStatusText");
+  if (!t) return;
+  if (!Sync.available()) { t.textContent = SYNC_TXT.local; return; }
+  let txt = SYNC_TXT[Sync.state];
+  if (Sync.state === "offline" && Sync.lastError) txt += " Détail : " + Sync.lastError + (/permission/i.test(Sync.lastError) ? " (vérifie les règles Firestore et l'authentification anonyme)." : ".");
+  if (Sync.lastOk) txt += " Dernière synchro : " + new Date(Sync.lastOk).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ".";
+  t.textContent = txt;
+}
+async function syncNow() {
+  if (!Sync.available()) { toast("La synchro n'est pas configurée (voir le guide Firebase)."); return; }
+  toast("Synchronisation…");
+  Sync.reset();
+  await Sync.start();
+  Sync.flush();
+}
+function renderSecurity() {
+  const c = document.getElementById("familyCodeText");
+  if (c) c.textContent = device.family || (Sync.available() ? "Pas encore créé" : "—");
+}
+
+const Sync = {
+  b: null, active: false, code: "", state: "local", pushedV: 0, pushTimer: null,
+  gotState: false, remoteMissing: false, unsubs: [], applying: false, noPush: false,
+  available() { return !!(window.__FQ_BACKEND__ || (FQ_FIREBASE.apiKey && FQ_FIREBASE.projectId)); },
+  lastOk: 0, lastError: "",
+  setState(s) { this.state = s; if (s === "online") { this.lastOk = Date.now(); this.lastError = ""; } updateSyncBadge(); },
+  // dead = l'écoute temps réel s'est arrêtée (ex. règles refusées) : on la relance toute seule toutes les 15 s
+  fail(e, dead) {
+    console.error("Synchro :", e); this.lastError = (e && (e.code || e.message)) || String(e); this.setState("offline");
+    if (dead) {
+      this.active = false;
+      if (!this.retryTimer) this.retryTimer = setTimeout(() => { this.retryTimer = null; this.start().then(ok => ok && this.flush()); }, 15000);
+    }
+  },
+  reset() {
+    this.unsubs.forEach(u => { try { u(); } catch { } });
+    this.unsubs = []; this.active = false; this.gotState = false; this.remoteMissing = false; this.pushedV = 0;
+  },
+  async start() {
+    if (!this.available() || !device.family) { this.setState("local"); return false; }
+    if (this.active && this.code === device.family) return true;
+    this.reset();
+    this.setState("connecting");
+    try {
+      this.b = window.__FQ_BACKEND__ || fbBackend;
+      await this.b.init();
+      this.code = device.family; this.active = true;
+      this.unsubs.push(this.b.onState(this.code, s => this.onRemoteState(s)));
+      this.unsubs.push(this.b.onRequests(this.code, l => this.onRemoteRequests(l)));
+      this.setState("online");
+      this.flush();
+      return true;
+    } catch (e) { this.active = false; this.fail(e); return false; }
+  },
+  waitFirst(ms) {
+    return new Promise(res => {
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        if (this.gotState) { clearInterval(iv); res("state"); }
+        else if (this.remoteMissing) { clearInterval(iv); res("missing"); }
+        else if (Date.now() - t0 > ms) { clearInterval(iv); res("timeout"); }
+      }, 100);
+    });
+  },
+  onRemoteState(s) {
+    this.setState("online");
+    if (!s) { this.remoteMissing = true; if (isParent()) this.schedulePush(true); return; }
+    this.gotState = true; this.remoteMissing = false;
+    const rv = s._v || 0, lv = data._v || 0;
+    if (rv > lv) applyRemote(s);
+    else if (lv > rv && isParent()) this.schedulePush(true);
+  },
+  onRemoteRequests(list) {
+    this.setState("online");
+    const local = new Map(data.requests.map(r => [r.id, r])), ids = new Set(list.map(r => r.id));
+    const merged = list.map(r => (local.get(r.id) && local.get(r.id).dirty) ? local.get(r.id) : { ...r, synced: true, dirty: false });
+    data.requests.forEach(r => { if (!ids.has(r.id) && r.synced === false) merged.push(r); });
+    merged.sort((a, b) => (a.iso < b.iso ? -1 : 1));
+    data.requests = merged;
+    persistLocal();
+    renderRequests(); renderTasks(); renderRewards();
+    notifyRequests();
+  },
+  schedulePush(force) { clearTimeout(this.pushTimer); this.pushTimer = setTimeout(() => this.push(), force ? 50 : 700); },
+  async push() {
+    if (!this.active || this.noPush || !isParent()) return;
+    if (!data._v) { data._v = Date.now(); persistLocal(); }
+    if (data._v <= this.pushedV) return;
+    const { requests, ...rest } = data;
+    try { await this.b.pushState(this.code, JSON.stringify(rest), rest._v); this.pushedV = rest._v; this.setState("online"); }
+    catch (e) { this.fail(e); }
+  },
+  sendRequest(r) {
+    if (!this.active) return;
+    this.b.addRequest(this.code, pubReq(r)).then(() => { r.synced = true; persistLocal(); }).catch(e => this.fail(e));
+  },
+  updateRequest(r) {
+    if (!this.available()) return;
+    r.dirty = true;
+    if (!this.active) return;
+    this.b.setRequest(this.code, r.id, { status: r.status, note: r.note || "", doneIso: r.doneIso || "" })
+      .then(() => { r.dirty = false; persistLocal(); }).catch(e => this.fail(e));
+  },
+  flush() {
+    if (!this.active) return;
+    data.requests.forEach(r => { if (r.synced === false) this.sendRequest(r); if (r.dirty) this.updateRequest(r); });
+    if (isParent()) { this.schedulePush(true); this.pruneRequests(); }
+  },
+  // Le parent supprime de Firebase les demandes traitées depuis plus de 30 jours (garde la base légère et gratuite)
+  pruneRequests() {
+    if (!this.active || !isParent() || !this.b.deleteRequest) return;
+    const day = dkey(new Date());
+    if (localStorage.getItem("fqPrune") === day) return;
+    localStorage.setItem("fqPrune", day);
+    const cut = Date.now() - 30 * 864e5;
+    data.requests.filter(r => r.status !== "pending" && r.doneIso && new Date(r.doneIso).getTime() < cut)
+      .forEach(r => this.b.deleteRequest(this.code, r.id).catch(e => this.fail(e)));
+  }
+};
+function applyRemote(s) {
+  const reqs = data.requests;
+  Sync.applying = true;
+  data = Object.assign(structuredClone(defaultData), s);
+  data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
+  data.requests = reqs;
+  migrateV5();
+  persistLocal();
+  Sync.applying = false;
+  applyRole();
+  if (device.set && !isParent() && data.members.length && !meValid() && !document.querySelector(".sheet")) chooseMe(() => applyRole());
+}
+window.addEventListener("online", () => { Sync.start().then(() => Sync.flush()); });
+window.addEventListener("offline", () => { if (Sync.active) Sync.setState("offline"); });
+
+// ===== Phase 1 : cartes (remplacent les tableaux) =====
+const ptsChip = (n, minus) => `<span class="pts${minus ? " minus" : ""}">${minus ? "−" : "+"}${n} pt${plural(n)}</span>`;
+const emptyMsg = t => `<div class="empty">${t}</div>`;
+const avatarOf = m => `<span class="avatar ${m.role === "parent" ? "avatar-parent" : "avatar-child"}">${esc(m.name.charAt(0))}</span>`;
+const greeting = () => { const h = new Date().getHours(); return h >= 18 || h < 4 ? "Bonsoir" : "Bonjour"; };
+
+function taskCard(t, index, compact) {
+  const P = isParent(), req = pendingReq("task", t.id);
+  const tag = t.mission ? `<div class="item-sub">🎯 Mission du jour · ${esc(t.for)}</div>` : "";
+  const sub = tag + (req ? `<div class="item-sub">⏳ ${esc(req.person)} a terminé · à valider</div>` : "");
+  let actions;
+  if (P) {
+    actions = `<button class="btn btn-primary" onclick="toggleTaskDone(${index})">✅ Valider</button>` + (compact ? "" :
+      `<button class="btn btn-secondary" onclick="editTask(${index})">✏️ Modifier</button>
+       <button class="btn btn-secondary" onclick="duplicateTask(${index})">Dupliquer</button>
+       <button class="btn btn-danger" onclick="deleteTask(${index})">Supprimer</button>`);
+  } else if (req) {
+    actions = `<div class="req-state-pending item-wait">⏳ En attente de validation</div>`;
+  } else {
+    actions = `<button class="btn btn-primary" onclick="askTask('${esc(t.id)}')">✅ J'ai terminé</button>`;
+  }
+  return `<div class="item"><div class="item-top"><div><div class="item-title">${esc(t.name)}</div>${sub}</div>${ptsChip(t.points)}</div><div class="item-actions">${actions}</div></div>`;
+}
+
+function validPts(v) { return v === 0.5 || (Number.isInteger(v) && v > 0); }
+function editDialog(title, fields, onSave) {
+  dialog(`<h3>${esc(title)}</h3>` + fields.map(f => `<input class="fq-field" data-f="${f.k}" ${f.num ? 'type="number" inputmode="decimal" min="0.5" step="0.5"' : 'type="text" maxlength="80"'} value="${esc(f.v)}" placeholder="${esc(f.label)}" aria-label="${esc(f.label)}">`).join("")
+    + `<div class="fq-err"></div><button class="btn btn-primary" data-ok>Enregistrer</button><button class="btn btn-secondary" data-cancel>Annuler</button>`, (box, close) => {
+    const err = box.querySelector(".fq-err");
+    box.querySelector("[data-cancel]").onclick = close;
+    box.querySelector("[data-ok]").onclick = () => {
+      const vals = {}; box.querySelectorAll("[data-f]").forEach(i => { vals[i.dataset.f] = i.value.trim(); });
+      const msg = onSave(vals);
+      if (msg) err.textContent = msg; else close();
+    };
+  });
+}
+function editTask(index) {
+  if (!requireParent()) return;
+  const t = data.tasks[index]; if (!t) return;
+  editDialog("Modifier la tâche", [{ k: "name", label: "Nom de la tâche", v: t.name }, { k: "pts", label: "Points", v: t.points, num: true }], v => {
+    const pts = parseFloat(v.pts);
+    if (!v.name) return "Donne un nom à la tâche.";
+    if (!validPts(pts)) return "Points : 0,5 ou un nombre entier.";
+    t.name = v.name; t.points = pts;
+    data.requests.filter(r => r.status === "pending" && r.kind === "task" && r.ref === t.id).forEach(r => { r.label = t.name; r.points = t.points; });
+    saveData(data); renderTasks(); renderRequests(); renderStats(); toast("Tâche modifiée ✏️");
+  });
+}
+function editReward(index) {
+  if (!requireParent()) return;
+  const r = data.rewards[index]; if (!r) return;
+  editDialog("Modifier la récompense", [{ k: "desc", label: "Description", v: r.desc }, { k: "pts", label: "Points requis", v: r.points, num: true }], v => {
+    const pts = parseFloat(v.pts);
+    if (!v.desc) return "Donne une description.";
+    if (!validPts(pts)) return "Points : 0,5 ou un nombre entier.";
+    r.desc = v.desc; r.points = pts;
+    data.requests.filter(q => q.status === "pending" && q.kind === "reward" && q.ref === r.id).forEach(q => { q.label = r.desc; q.points = r.points; });
+    saveData(data); renderRewards(); renderRequests(); toast("Récompense modifiée ✏️");
+  });
+}
+
+function rewardCard(r, index) {
+  const P = isParent(), me = meValid() ? device.me : null, pts = me ? (data.points[me] || 0) : 0;
+  let actions = "", sub = "";
+  if (P) {
+    actions = `<button class="btn btn-primary" onclick="buyReward(${index})">Acheter</button>
+      <button class="btn btn-secondary" onclick="editReward(${index})">✏️ Modifier</button>
+      <button class="btn btn-danger" onclick="deleteReward(${index})">Supprimer</button>`;
+  } else if (me && pendingReq("reward", r.id, me)) {
+    actions = `<div class="req-state-pending item-wait">⏳ En attente d'accord</div>`;
+  } else if (me && pts < r.points) {
+    const k = r.points - pts;
+    sub = `<div class="xp"><i style="width:${Math.round(pts / r.points * 100)}%"></i></div><div class="item-sub">Il te manque ${k} pt${plural(k)}</div>`;
+  } else {
+    actions = `<button class="btn btn-primary" onclick="askReward('${esc(r.id)}')">🎁 Demander</button>`;
+  }
+  return `<div class="item"><div class="item-top"><div class="item-title">${esc(r.desc)}</div><span class="pts">${r.points} pt${plural(r.points)}</span></div>${sub}${actions ? `<div class="item-actions">${actions}</div>` : ""}</div>`;
+}
+
+function renderFamily() {
+  const box = document.getElementById("familyList");
+  box.innerHTML = data.members.length ? data.members.map(m => {
+    const pts = data.points[m.name] || 0, xp = xpOf(m.name);
+    const badges = data.badges.filter(b => xp >= b.min).map(b => `<span class="badge">${esc(b.name)}</span>`).join("");
+    return `<div class="item${m.name === device.me && !isParent() ? " me" : ""}">
+      <div class="item-top"><div class="who">${avatarOf(m)}<div><div class="item-title">${esc(m.name)}</div><div class="item-sub">${m.role === "parent" ? "Parent" : "Enfant"} · ${fmtN(xp)} XP</div></div></div>
+      <span class="pts big">${fmtN(pts)} pt${plural(pts)}</span></div>
+      ${levelCell(xp)}${badges ? `<div class="badges-row">${badges}</div>` : ""}</div>`;
+  }).join("") : emptyMsg("Aucun membre pour l'instant.");
+  renderHome();
+}
+
+function renderTasks() {
+  document.getElementById("tasksTitle").textContent = isParent() ? "Gestion des tâches" : "Mes tâches";
+  const box = document.getElementById("tasksList");
+  const vt = visibleTasks();
+  box.innerHTML = vt.length ? vt.map(x => taskCard(x.t, x.i, false)).join("") : emptyMsg("Aucune tâche pour le moment 🎉");
+  renderHome();
+}
+
+function renderRewards() {
+  document.getElementById("shopTitle").textContent = isParent() ? "Récompenses & sanctions" : "Récompenses";
+  const box = document.getElementById("rewardsList");
+  box.innerHTML = data.rewards.length ? data.rewards.map((r, i) => rewardCard(r, i)).join("") : emptyMsg("Aucune récompense pour le moment.");
+  renderHome();
+}
+
+function renderPenalties() {
+  const box = document.getElementById("penaltiesList");
+  box.innerHTML = data.penalties.length ? data.penalties.map(p =>
+    `<div class="item row"><div><div class="item-title">${esc(p.person)}</div><div class="item-sub">${esc(p.reason)}</div></div>${ptsChip(p.points, true)}</div>`
+  ).join("") : emptyMsg("Aucune sanction.");
+}
+
+function renderGoals() {
+  const P = isParent(), box = document.getElementById("goalsList");
+  box.innerHTML = data.goals.length ? data.goals.map((g, i) =>
+    `<div class="item"><div class="item-top"><div><div class="item-title">${esc(g.text)}</div><div class="item-sub">${esc(g.person)}</div></div>
+      <span class="goal-state${g.done ? " ok" : ""}">${g.done ? "✔ Atteint" : "En cours"}</span></div>
+      ${P ? `<div class="item-actions"><button class="btn btn-secondary" onclick="toggleGoalDone(${i})">${g.done ? "Annuler" : "✅ Valider"}</button>
+      <button class="btn btn-danger" onclick="deleteGoal(${i})">Supprimer</button></div>` : ""}</div>`
+  ).join("") : emptyMsg("Aucun objectif cette semaine.");
+}
+
+// ===== Écran d'accueil =====
+function renderHome() {
+  const hero = document.getElementById("homeHeroBody");
+  if (!hero) return;
+  const P = isParent(), me = meValid() ? device.me : null;
+  if (P) {
+    const n = data.requests.filter(r => r.status === "pending").length;
+    hero.innerHTML = `<div class="hero-hello">${greeting()} 👋</div>
+      <div class="hero-line">${n ? `<strong>${n}</strong> demande${plural(n)} à valider` : "Tout est à jour ✨"}</div>
+      ${device.base !== "parent" ? `<div class="item-sub">🔓 Mode parent temporaire : il se referme tout seul.</div>` : ""}
+      <div class="item-sub">${data.tasks.length} tâche${plural(data.tasks.length)} en cours</div>`;
+  } else if (me) {
+    const pts = data.points[me] || 0, xp = xpOf(me), nb = nextBadge(xp);
+    hero.innerHTML = `<div class="hero-hello">${greeting()} ${esc(me)} ! 👋</div>
+      <div class="hero-points">${fmtN(pts)} <small>point${plural(pts)} à dépenser</small></div>${levelCell(xp)}${nb ? `<div class="item-sub" style="margin-top:.4rem">${nb}</div>` : ""}`;
+  } else {
+    hero.innerHTML = `<div class="hero-hello">${greeting()} 👋</div><div class="item-sub">Bienvenue dans ${esc(data.clanName || "FamiliQuest")}.</div>`;
+  }
+
+  // Tâches du jour
+  const tasks = visibleTasks().filter(x => !x.t.mission), shown = tasks.slice(0, 4);
+  document.getElementById("homeTasksSub").textContent = tasks.length ? tasks.length + " à faire" : "";
+  document.getElementById("homeTasks").innerHTML = (shown.length ? shown.map(x => taskCard(x.t, x.i, true)).join("") : emptyMsg("Aucune tâche aujourd'hui 🎉"))
+    + (tasks.length > shown.length ? `<button class="btn btn-secondary more-btn" data-go="tasks">Voir toutes les tâches (${tasks.length})</button>` : "");
+
+  renderHomeMissions();
+
+  // Classement familial
+  const pool = data.members.filter(m => m.role === "child");
+  const rows = (pool.length ? pool : data.members).map(m => ({ m, pts: xpOf(m.name) })).sort((a, b) => b.pts - a.pts);
+  const max = Math.max(...rows.map(x => x.pts), 1);
+  document.getElementById("homeRank").innerHTML = rows.length ? rows.map((x, i) =>
+    `<div class="rank-row${x.m.name === me ? " me" : ""}"><span class="rank-medal">${["🥇", "🥈", "🥉"][i] || i + 1}</span>${avatarOf(x.m)}
+      <div class="rank-main"><div class="rank-name">${esc(x.m.name)}${x.m.name === me ? " (toi)" : ""}</div><div class="xp"><i style="width:${Math.round(x.pts / max * 100)}%"></i></div></div>
+      <strong class="rank-pts">${fmtN(x.pts)} XP</strong></div>`).join("") : emptyMsg("Aucun membre pour l'instant.");
+
+  // Récompenses disponibles
+  const myPts = me ? (data.points[me] || 0) : null;
+  const sorted = [...data.rewards].sort((a, b) => a.points - b.points);
+  const avail = myPts === null ? sorted : sorted.filter(r => r.points <= myPts);
+  const list = (avail.length ? avail : sorted).slice(0, 3);
+  document.getElementById("homeRewardsSub").textContent = myPts === null ? "" : (avail.length ? avail.length + " accessible" + plural(avail.length) : "Continue, ça vient !");
+  document.getElementById("homeRewards").innerHTML = (list.length ? list.map(r => rewardCard(r, data.rewards.indexOf(r))).join("") : emptyMsg("Aucune récompense pour le moment."))
+    + (data.rewards.length > list.length ? `<button class="btn btn-secondary more-btn" data-go="shop">Voir toutes les récompenses (${data.rewards.length})</button>` : "");
+}
+
+// ===== Navigation du bas =====
+let currentTab = TAB_IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+function tabsForRole() {
+  const t = [
+    { id: "home", icon: "🏠", label: "Accueil" },
+    { id: "tasks", icon: "✅", label: "Tâches" },
+    { id: "shop", icon: "🎁", label: "Récompenses", short: "Récomp." },
+    { id: "family", icon: "👨‍👩‍👧", label: "Famille" }
+  ];
+  if (isParent()) t.push({ id: "settings", icon: "⚙️", label: "Paramètres" });
+  return t;
+}
+function buildTabbar() {
+  document.getElementById("tabbar").innerHTML =
+    tabsForRole().map(t => `<button data-tab="${t.id}" aria-label="${t.label}"><span aria-hidden="true">${t.icon}</span>${t.short ? `<i class="lbl-full">${t.label}</i><i class="lbl-short">${t.short}</i>` : t.label}</button>`).join("");
+}
+function setTab(t, keepScroll) {
+  if (t === "settings") { document.getElementById("openSettingsBtn").click(); return; }
+  currentTab = t;
+  document.querySelectorAll("main .card").forEach(c => c.classList.toggle("tab-active", c.dataset.tab === t));
+  document.querySelectorAll("#tabbar button").forEach(b => {
+    const on = b.dataset.tab === t;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+
     // ---------- Données & stockage ----------
+    const mkey = d => isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    const dkey = d => mkey(d) + "-" + String(d.getDate()).padStart(2, "0");
+    const monthLabel = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+    function checkMonth() {
+      if (!isParent()) return;
+      const cur = mkey(new Date());
+      if (data.month === cur) return;
+      const old = data.month, pts = {};
+      data.history.forEach(h => { if (mkey(new Date(h.iso || "")) === old) pts[h.person] = (pts[h.person] || 0) + h.points; });
+      const best = Math.max(0, ...Object.values(pts));
+      if (best > 0) {
+        const c = { month: old, label: monthLabel(old), names: Object.keys(pts).filter(n => pts[n] === best), points: best };
+        data.heroes = [...data.heroes, c].slice(-12);
+        data.pendingCongrats = c;
+      }
+      data.stats = { tasksDone: {}, penalties: {}, rewardsBought: {} };
+      data.month = cur;
+      saveData(data);
+    }
+
+    function maybeShowCongrats() {
+      const w = document.getElementById("fq-welcome");
+      if (!data.pendingCongrats || getComputedStyle(w).display !== "none") return;
+      const c = data.pendingCongrats;
+      if (isParent()) { data.pendingCongrats = null; saveData(data); }
+      else { if (localStorage.getItem("fqCongratsSeen") === c.month) return; localStorage.setItem("fqCongratsSeen", c.month); }
+      const o = document.createElement("div");
+      o.className = "sheet";
+      o.style.cssText = "align-items:center;justify-content:center;padding:1rem";
+      o.innerHTML = `<div class="sheet-box" style="max-width:420px;border-radius:18px;text-align:center"><div style="font-size:3.2rem">🏆</div><h3>Héros de ${esc(c.label)}</h3><p style="font-size:1.3rem;margin:0">${esc(c.names.join(" & "))}</p><p>${c.points} points gagnés ! Les stats repartent à zéro, bonne chance pour le nouveau mois.</p><button class="btn btn-primary">Super !</button></div>`;
+      o.onclick = e => { if (e.target === o || e.target.closest("button")) o.remove(); };
+      document.body.appendChild(o);
+    }
+
     const STORAGE_KEY = "familyBoardV2";
 
     const defaultData = {
@@ -1132,35 +2720,56 @@ document.getElementById("toggleHistoryBtn").addEventListener("click", () => {
       },
       calendar: {},
       history: [],
+      requests: [],
+      pin: "",
+      pinSalt: "",
+      pinLen: 0,
+      _v: 0,
+      heroes: [],
+      month: mkey(new Date()),
+      levels: structuredClone(DEFAULT_LEVELS),
+      badges: structuredClone(DEFAULT_BADGES),
+      missions: [],
+      historyBase: {},
+      rewardLog: [],
+      missionDone: {},
+      bonusDay: {},
+      xpBase: 8,
+      xpStep: 1.6,
     };
-function showMainApp() {
-  document.getElementById("app").classList.remove("hidden");
-}
+function showMainApp() {}
     function loadData() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(defaultData);
+      if (!raw) { const d = structuredClone(defaultData); d.levelsV5 = true; d.xp = {}; return d; }
       try {
-        return JSON.parse(raw);
+        return Object.assign(structuredClone(defaultData), JSON.parse(raw));
       } catch {
         return structuredClone(defaultData);
       }
     }
 
-    function saveData(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    function ensureIds() {
+      let ch = false;
+      if (!Array.isArray(data.requests)) { data.requests = []; ch = true; }
+      data.tasks.forEach(t => { if (!t.id) { t.id = uid(); ch = true; } });
+      data.rewards.forEach(r => { if (!r.id) { r.id = uid(); ch = true; } });
+      return ch;
+    }
+    function saveData() {
+      ensureIds();
+      const mine = !Sync.applying && isParent();
+      if (mine) data._v = Date.now();
+      persistLocal();
+      if (mine) Sync.schedulePush();
     }
 
     let data = loadData();
 if (!data.history) data.history = [];
+data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
+{ const c1 = ensureIds(), c2 = migrateV5(); if (c1 || c2) persistLocal(); }
 
     // ---------- Utilitaires ----------
-    function getLevel(points) {
-      if (points >= 60) return { level: 5, title: "Héros du foyer" };
-      if (points >= 40) return { level: 4, title: "Pilier du foyer" };
-      if (points >= 25) return { level: 3, title: "Super aide" };
-      if (points >= 10) return { level: 2, title: "Apprenti du foyer" };
-      return { level: 1, title: "Débutant" };
-    }
+    function getLevel(xp) { const L = levelInfo(xp); return { level: L.level, title: L.title }; }
 
     function updateStatsForTask(person, done) {
       if (!data.stats.tasksDone[person]) data.stats.tasksDone[person] = 0;
@@ -1178,94 +2787,20 @@ if (!data.history) data.history = [];
       data.stats.rewardsBought[person] += 1;
     }
 
-    // ---------- Rendu Famille ----------
-    function renderFamily() {
-      const tbody = document.querySelector("#familyTable tbody");
-      tbody.innerHTML = "";
-      data.members.forEach(m => {
-        const pts = data.points[m.name] || 0;
-        const lvl = getLevel(pts);
-        const badges = [];
-        if (pts >= 10) badges.push("Assidu");
-        if (pts >= 25) badges.push("Fiable");
-        if (pts >= 40) badges.push("Exemplaire");
-        if (pts >= 60) badges.push("Héros");
-
-        const avatarClass = m.role === "parent" ? "avatar-parent" : "avatar-child";
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>
-            <span class="avatar ${avatarClass}">${m.name.charAt(0)}</span>
-            ${m.name}
-            <span class="pill">${m.role === "parent" ? "Parent" : "Enfant"}</span>
-          </td>
-          <td>${pts}</td>
-          <td><span class="badge badge-level">Niveau ${lvl.level}</span></td>
-          <td>${badges.map(b => `<span class="badge">${b}</span>`).join(" ")}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-function renderHistory() {
-  const tbody = document.querySelector("#historyTable tbody");
-  tbody.innerHTML = "";
-
-  data.history.forEach(h => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${h.name}</td>
-      <td>${h.person}</td>
-      <td>${h.points}</td>
-      <td>${h.date}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
     // ---------- Rendu Tâches ----------
-    function renderTasks() {
-      const tbody = document.querySelector("#tasksTable tbody");
-      tbody.innerHTML = "";
-      data.tasks.forEach((t, index) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${t.name}</td>
-          <td>${t.person}</td>
-          <td>${t.points}</td>
-          <td class="${t.done ? "status-done" : "status-pending"}">
-            ${t.done ? "✔ Terminée" : "En cours"}
-          </td>
-          <td>
-            <button class="btn btn-secondary" onclick="toggleTaskDone(${index})">
-              ${t.done ? "Annuler" : "Valider"}
-            </button>
-            <button class="btn btn-secondary" onclick="duplicateTask(${index})">
-              Dupliquer
-            </button>
-            <button class="btn btn-danger" onclick="deleteTask(${index})">
-              Supprimer
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
     function addTask() {
+  if (!requireParent()) return;
   const name = document.getElementById("taskNameInput").value.trim();
-  const person = document.getElementById("taskPersonInput").value;
   const points = parseFloat(document.getElementById("taskPointsInput").value);
 
-  if (points !== 0.5 && !Number.isInteger(points)) {
-    alert("Tu peux seulement mettre 0,5 ou un nombre entier.");
+  if (!(points === 0.5 || (Number.isInteger(points) && points > 0))) {
+    toast("Tu peux seulement mettre 0,5 ou un nombre entier.");
     return;
   }
 
-      if (!name || !person || !points) return;
+      if (!name || !points) return;
 
-      data.tasks.push({ name, person, points, done: false });
+      data.tasks.push({ name, points, done: false });
       saveData(data);
       renderTasks();
       renderStats();
@@ -1274,38 +2809,54 @@ function renderHistory() {
     }
 
 function toggleTaskDone(index) {
+  if (!requireParent()) return;
   const t = data.tasks[index];
-
-  // Ajouter les points
-  data.points[t.person] = (data.points[t.person] || 0) + t.points;
-
-  // Ajouter dans l'historique
-  data.history.push({
-    name: t.name,
-    person: t.person,
-    points: t.points,
-    date: new Date().toLocaleString()
-  });
-
-  // Stats
-  updateStatsForTask(t.person, true);
-
-  // Supprimer de la liste des tâches
-  data.tasks.splice(index, 1);
-
-  // Sauvegarde
-  saveData(data);
-
-  // Rendu
-  renderFamily();
-  renderTasks();
-  renderHistory();
-  renderStats();
+  if (!t) return;
+  if (t.mission && t.for) completeTask(t, t.for);
+  else pickMember("Qui a fait : " + t.name + " ?", person => completeTask(t, person));
 }
 
-    
+// Valide une tâche pour une personne (par le parent, ou à l'acceptation d'une demande d'enfant)
+function completeTask(t, person) {
+  if (!requireParent()) return false;
+  const i = data.tasks.indexOf(t);
+  if (i < 0) return false;
+  const iso = new Date().toISOString();
+  data.points[person] = (data.points[person] || 0) + t.points;
+  data.xp[person] = xpOf(person) + t.points;
+  data.history.push({
+    name: t.name, person, points: t.points, xp: t.points, iso,
+    date: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
+  });
+  updateStatsForTask(person, true);
+  data.tasks.splice(i, 1);
+  let bonus = false;
+  if (t.mission) { data.missionDone[t.day + "|" + t.for + "|" + t.mid] = 1; bonus = awardDailyBonus(t.for, t.day); }
+  saveData(data);
+  renderFamily(); renderTasks(); renderHistory(); renderStats(); renderCalendar();
+  toast(`+${t.points} pt${t.points > 1 ? "s" : ""} pour ${person}` + (bonus ? ` · 🌟 +${DAILY_BONUS_XP} XP bonus !` : ""), "Annuler", () => undoTask(t, person, iso, i, bonus));
+  return true;
+}
+
+function undoTask(t, person, iso, i, bonus) {
+  if (!requireParent()) return;
+  const h = data.history.findIndex(x => x.iso === iso);
+  if (h < 0) return;
+  data.history.splice(h, 1);
+  data.points[person] = Math.max(0, (data.points[person] || 0) - t.points);
+  data.xp[person] = Math.max(0, xpOf(person) - t.points);
+  if (t.mission) { if (bonus) undoDailyBonus(t.for, t.day); delete data.missionDone[t.day + "|" + t.for + "|" + t.mid]; }
+  updateStatsForTask(person, false);
+  data.tasks.splice(Math.min(i, data.tasks.length), 0, t);
+  saveData(data);
+  renderFamily(); renderTasks(); renderHistory(); renderStats(); renderCalendar();
+}
+
     function deleteTask(index) {
+  if (!requireParent()) return;
       const t = data.tasks[index];
+      if (!t) return;
+      cancelRequestsFor("task", t.id, "Tâche supprimée");
       if (t.done) {
         data.points[t.person] = Math.max(0, (data.points[t.person] || 0) - t.points);
         updateStatsForTask(t.person, false);
@@ -1318,37 +2869,22 @@ function toggleTaskDone(index) {
     }
 
     function duplicateTask(index) {
+  if (!requireParent()) return;
       const t = data.tasks[index];
-      data.tasks.push({ ...t, done: false });
+      data.tasks.push({ ...t, id: uid(), done: false, mission: false, for: "", mid: "", day: "" });
       saveData(data);
       renderTasks();
     }
 
     // ---------- Récompenses ----------
-    function renderRewards() {
-      const tbody = document.querySelector("#rewardsTable tbody");
-      tbody.innerHTML = "";
-      data.rewards.forEach((r, index) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${r.points}</td>
-          <td>${r.desc}</td>
-          <td>
-            <button class="btn btn-secondary" onclick="buyReward(${index})">Acheter</button>
-            <button class="btn btn-danger" onclick="deleteReward(${index})">Supprimer</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
     function addReward() {
+  if (!requireParent()) return;
   const points = parseFloat(document.getElementById("rewardPointsInput").value);
   const desc = document.getElementById("rewardDescInput").value.trim();
 
   // Autoriser seulement 0,5 ou un entier
-  if (points !== 0.5 && !Number.isInteger(points)) {
-    alert("Tu peux seulement mettre 0,5 ou un nombre entier.");
+  if (!(points === 0.5 || (Number.isInteger(points) && points > 0))) {
+    toast("Tu peux seulement mettre 0,5 ou un nombre entier.");
     return;
   }
 
@@ -1363,56 +2899,52 @@ function toggleTaskDone(index) {
 }
 
     function deleteReward(index) {
+  if (!requireParent()) return;
+      const rw = data.rewards[index];
+      if (rw) cancelRequestsFor("reward", rw.id, "Récompense supprimée");
       data.rewards.splice(index, 1);
       saveData(data);
       renderRewards();
     }
 
-    function buyReward(index) {
-      const r = data.rewards[index];
-      const person = prompt("Qui achète cette récompense ?");
-      if (!person || !data.points[person]) return;
-      if (data.points[person] < r.points) {
-        alert(person + " n'a pas assez de points.");
-        return;
-      }
-      data.points[person] -= r.points;
+    function spendReward(person, r) {
+      if (!requireParent()) return;
+      data.points[person] = Math.max(0, (data.points[person] || 0) - r.points);
       updateStatsForReward(person);
+      data.rewardLog.push({ reward: r.desc, rid: r.id, person, points: r.points, iso: new Date().toISOString() });
       saveData(data);
-      renderFamily();
-      renderStats();
+      renderFamily(); renderStats(); renderRewards();
       showRewardAnimation(person + " a acheté : " + r.desc);
     }
 
-    // ---------- Sanctions ----------
-    function renderPenalties() {
-      const tbody = document.querySelector("#penaltiesTable tbody");
-      tbody.innerHTML = "";
-      data.penalties.forEach(p => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${p.person}</td>
-          <td>${p.points}</td>
-          <td>${p.reason}</td>
-        `;
-        tbody.appendChild(tr);
+    function buyReward(index) {
+      if (!requireParent()) return;
+      const r = data.rewards[index];
+      pickMember("Qui achète : " + r.desc + " ?", person => {
+        if ((data.points[person] || 0) < r.points) {
+          toast(person + " n'a pas assez de points.");
+          return;
+        }
+        spendReward(person, r);
       });
     }
 
+    // ---------- Sanctions ----------
     function addPenalty() {
+  if (!requireParent()) return;
   const person = document.getElementById("penaltyPersonInput").value;
   const points = parseFloat(document.getElementById("penaltyPointsInput").value);
   const reason = document.getElementById("penaltyReasonInput").value.trim();
 
   // Autoriser seulement 0,5 ou un entier
-  if (points !== 0.5 && !Number.isInteger(points)) {
-    alert("Tu peux seulement mettre 0,5 ou un nombre entier.");
+  if (!(points === 0.5 || (Number.isInteger(points) && points > 0))) {
+    toast("Tu peux seulement mettre 0,5 ou un nombre entier.");
     return;
   }
 
   if (!person || reason === "") return;
 
-  data.penalties.push({ person, points, reason });
+  data.penalties.push({ person, points, reason, iso: new Date().toISOString() });
   data.points[person] = Math.max(0, (data.points[person] || 0) - points);
   updateStatsForPenalty(person);
   saveData(data);
@@ -1425,29 +2957,8 @@ function toggleTaskDone(index) {
 }
 
     // ---------- Objectifs ----------
-    function renderGoals() {
-      const tbody = document.querySelector("#goalsTable tbody");
-      tbody.innerHTML = "";
-      data.goals.forEach((g, index) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${g.person}</td>
-          <td>${g.text}</td>
-          <td>${g.done ? "✔ Atteint" : "En cours"}</td>
-          <td>
-            <button class="btn btn-secondary" onclick="toggleGoalDone(${index})">
-              ${g.done ? "Annuler" : "Valider"}
-            </button>
-            <button class="btn btn-danger" onclick="deleteGoal(${index})">
-              Supprimer
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
     function addGoal() {
+  if (!requireParent()) return;
       const person = document.getElementById("goalPersonInput").value;
       const text = document.getElementById("goalTextInput").value.trim();
       if (!person || !text) return;
@@ -1458,6 +2969,7 @@ function toggleTaskDone(index) {
     }
 
     function toggleGoalDone(index) {
+  if (!requireParent()) return;
       const g = data.goals[index];
       g.done = !g.done;
       saveData(data);
@@ -1465,6 +2977,7 @@ function toggleTaskDone(index) {
     }
 
     function deleteGoal(index) {
+  if (!requireParent()) return;
       data.goals.splice(index, 1);
       saveData(data);
       renderGoals();
@@ -1473,69 +2986,22 @@ function toggleTaskDone(index) {
     // ---------- Calendrier ----------
     function renderCalendar() {
       const grid = document.getElementById("calendarGrid");
-      grid.innerHTML = "";
-      const daysInMonth = 31;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dayDiv = document.createElement("div");
-        dayDiv.className = "calendar-day";
-        dayDiv.innerHTML = `<span>${d}</span>`;
-        const dots = document.createElement("div");
-        dots.className = "calendar-dot calendar-dot-task";
-        dayDiv.appendChild(dots);
-        grid.appendChild(dayDiv);
+      const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+      const doneDays = new Set();
+      data.history.forEach(h => {
+        const d = new Date(h.iso || "");
+        if (d.getFullYear() === y && d.getMonth() === mo) doneDays.add(d.getDate());
+      });
+      const offset = (new Date(y, mo, 1).getDay() + 6) % 7;
+      let html = ["L", "M", "M", "J", "V", "S", "D"].map(d => `<div class="cal-head">${d}</div>`).join("") + "<div></div>".repeat(offset);
+      for (let d = 1, n = new Date(y, mo + 1, 0).getDate(); d <= n; d++) {
+        html += `<div class="calendar-day${d === now.getDate() ? " today" : ""}"><span>${d}</span>${doneDays.has(d) ? '<div class="calendar-dot calendar-dot-task"></div>' : ""}</div>`;
       }
+      grid.innerHTML = html;
+      document.getElementById("calMonth").textContent = now.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     }
 
     // ---------- Stats ----------
-    function renderStats() {
-      const container = document.getElementById("statsRow");
-      container.innerHTML = "";
-
-      const maxTasks = Math.max(...Object.values(data.stats.tasksDone || { Jordan: 0, Morgane: 0, Jade: 0, Ruby: 0, Phoebe: 0 }), 1);
-      const maxPenalties = Math.max(...Object.values(data.stats.penalties || { Jordan: 0, Morgane: 0, Jade: 0, Ruby: 0, Phoebe: 0 }), 1);
-      const maxRewards = Math.max(...Object.values(data.stats.rewardsBought || { Jordan: 0, Morgane: 0, Jade: 0, Ruby: 0, Phoebe: 0 }), 1);
-
-      data.members.forEach(m => {
-        const name = m.name;
-        const tasksDone = data.stats.tasksDone[name] || 0;
-        const penalties = data.stats.penalties[name] || 0;
-        const rewardsBought = data.stats.rewardsBought[name] || 0;
-
-        const row = document.createElement("div");
-        row.className = "stat-bar";
-        row.innerHTML = `
-          <div class="stat-label">${name}</div>
-          <div class="stat-bar-inner">
-            <div class="stat-bar-fill" style="width:${(tasksDone / maxTasks) * 100}%"></div>
-          </div>
-          <div class="stat-value">${tasksDone} tâches</div>
-        `;
-        container.appendChild(row);
-
-        const row2 = document.createElement("div");
-        row2.className = "stat-bar";
-        row2.innerHTML = `
-          <div class="stat-label"></div>
-          <div class="stat-bar-inner">
-            <div class="stat-bar-fill" style="width:${(penalties / maxPenalties) * 100}%;background:${"linear-gradient(90deg, " + "#ff4b4b" + ", " + "#ff8800" + ")"}"></div>
-          </div>
-          <div class="stat-value">${penalties} sanctions</div>
-        `;
-        container.appendChild(row2);
-
-        const row3 = document.createElement("div");
-        row3.className = "stat-bar";
-        row3.innerHTML = `
-          <div class="stat-label"></div>
-          <div class="stat-bar-inner">
-            <div class="stat-bar-fill" style="width:${(rewardsBought / maxRewards) * 100}%;background:${"linear-gradient(90deg, " + "#00e0ff" + ", " + "#39ff14" + ")"}"></div>
-          </div>
-          <div class="stat-value">${rewardsBought} récomp.</div>
-        `;
-        container.appendChild(row3);
-      });
-    }
-
     // ---------- Paramètres : Membres ----------
     function renderSettingsMembers() {
       const list = document.getElementById("settingsMembersList");
@@ -1546,9 +3012,9 @@ function toggleTaskDone(index) {
         item.className = "settings-item";
         item.innerHTML = `
           <div class="settings-item-main">
-            <span class="avatar ${avatarClass}">${m.name.charAt(0)}</span>
+            <span class="avatar ${avatarClass}">${esc(m.name.charAt(0))}</span>
             <div>
-              <div>${m.name}</div>
+              <div>${esc(m.name)}</div>
               <div class="settings-item-meta">${m.role === "parent" ? "Parent" : "Enfant"}</div>
             </div>
           </div>
@@ -1562,11 +3028,13 @@ function toggleTaskDone(index) {
     }
 
     function addSettingsMember() {
+  if (!requireParent()) return;
       const name = document.getElementById("settingsMemberNameInput").value.trim();
       const role = document.getElementById("settingsMemberRoleInput").value;
       if (!name) return;
       data.members.push({ name, role });
       if (!data.points[name]) data.points[name] = 0;
+      if (!data.xp[name]) data.xp[name] = 0;
       saveData(data);
       renderFamily();
       renderSettingsMembers();
@@ -1575,6 +3043,7 @@ function toggleTaskDone(index) {
     }
 
     function editMember(index) {
+  if (!requireParent()) return;
       const m = data.members[index];
       const newName = prompt("Nouveau nom pour " + m.name, m.name);
       if (!newName) return;
@@ -1584,6 +3053,16 @@ function toggleTaskDone(index) {
         data.points[newName] = data.points[oldName];
         delete data.points[oldName];
       }
+      if (data.xp[oldName] !== undefined) { data.xp[newName] = data.xp[oldName]; delete data.xp[oldName]; }
+      if (data.historyBase[oldName] !== undefined) { data.historyBase[newName] = data.historyBase[oldName]; delete data.historyBase[oldName]; }
+      if (data.bonusDay[oldName] !== undefined) { data.bonusDay[newName] = data.bonusDay[oldName]; delete data.bonusDay[oldName]; }
+      data.tasks.forEach(t => { if (t.for === oldName) t.for = newName; });
+      Object.keys(data.missionDone).forEach(k => { const p = k.split("|"); if (p[1] === oldName) { p[1] = newName; data.missionDone[p.join("|")] = 1; delete data.missionDone[k]; } });
+      ["tasks", "goals", "autoTasks", "penalties", "history", "requests"].forEach(k => data[k].forEach(x => { if (x.person === oldName) x.person = newName; }));
+      ["tasksDone", "penalties", "rewardsBought"].forEach(k => {
+        if (data.stats[k][oldName] !== undefined) { data.stats[k][newName] = data.stats[k][oldName]; delete data.stats[k][oldName]; }
+      });
+      renderAll();
       saveData(data);
       renderFamily();
       renderSettingsMembers();
@@ -1591,10 +3070,14 @@ function toggleTaskDone(index) {
     }
 
     function deleteMember(index) {
+  if (!requireParent()) return;
       const m = data.members[index];
       if (!confirm("Supprimer " + m.name + " ?")) return;
       data.members.splice(index, 1);
       delete data.points[m.name];
+      delete data.xp[m.name];
+      delete data.historyBase[m.name];
+      data.requests.filter(r => r.status === "pending" && r.person === m.name).forEach(r => closeRequest(r, "refused", "Membre supprimé"));
       saveData(data);
       renderFamily();
       renderSettingsMembers();
@@ -1602,6 +3085,36 @@ function toggleTaskDone(index) {
     }
 
     // ---------- Paramètres : Tâches automatiques ----------
+    const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    const freqLabel = t => t.freq === "daily" ? "chaque jour" : t.freq === "weekly" ? "chaque " + JOURS[t.dow] : "manuelle";
+
+    // Date de la dernière échéance (aujourd'hui, ou le dernier jour de semaine choisi)
+    function lastDue(t, now) {
+      const d = new Date(now);
+      if (t.freq === "weekly") d.setDate(d.getDate() - ((d.getDay() - t.dow + 7) % 7));
+      return dkey(d);
+    }
+
+    // Crée les tâches récurrentes arrivées à échéance (sans doublon si l'ancienne n'est pas validée)
+    function runRecurring() {
+      if (!isParent()) return;
+      runMissions();
+      if (compactHistory()) saveData(data);
+      const now = new Date();
+      let changed = false;
+      data.autoTasks.forEach(t => {
+        if (t.freq !== "daily" && t.freq !== "weekly") return;
+        const due = lastDue(t, now);
+        if ((t.last || "") >= due) return;
+        t.last = due;
+        changed = true;
+        if (!data.tasks.some(x => x.auto && x.name === t.name)) {
+          data.tasks.push({ name: t.name, points: t.points, done: false, auto: true });
+        }
+      });
+      if (changed) saveData(data);
+    }
+
     function renderSettingsAutoTasks() {
       const list = document.getElementById("settingsAutoTasksList");
       list.innerHTML = "";
@@ -1611,8 +3124,8 @@ function toggleTaskDone(index) {
         item.innerHTML = `
           <div class="settings-item-main">
             <div>
-              <div><strong>${t.person}</strong> : ${t.name}</div>
-              <div class="settings-item-meta">${t.points} pts</div>
+              <div><strong>${esc(t.name)}</strong></div>
+              <div class="settings-item-meta">${t.points} pts · ${freqLabel(t)}</div>
             </div>
           </div>
           <div class="settings-actions">
@@ -1625,107 +3138,170 @@ function toggleTaskDone(index) {
     }
 
     function addSettingsAutoTask() {
-      const person = document.getElementById("settingsAutoTaskPersonInput").value;
+  if (!requireParent()) return;
       const name = document.getElementById("settingsAutoTaskNameInput").value.trim();
-      const points = parseInt(document.getElementById("settingsAutoTaskPointsInput").value, 10);
-      if (!person || !name || !points) return;
-      data.autoTasks.push({ person, name, points });
+      const points = parseFloat(document.getElementById("settingsAutoTaskPointsInput").value);
+      const freq = document.getElementById("settingsAutoFreq").value;
+      const dow = +document.getElementById("settingsAutoDay").value;
+      if (!name || !(points === 0.5 || (Number.isInteger(points) && points > 0))) {
+        toast("Il faut un nom et des points (0,5 ou un nombre entier).");
+        return;
+      }
+      const t = { name, points, freq, dow };
+      const due = lastDue(t, new Date());
+      t.last = due === dkey(new Date()) ? "" : due;   // jour d'échéance = aujourd'hui : créée tout de suite
+      data.autoTasks.push(t);
+      runRecurring();
       saveData(data);
       renderSettingsAutoTasks();
+      renderTasks();
       document.getElementById("settingsAutoTaskNameInput").value = "";
       document.getElementById("settingsAutoTaskPointsInput").value = "";
     }
 
     function editAutoTask(index) {
+  if (!requireParent()) return;
       const t = data.autoTasks[index];
       const newName = prompt("Nom de la tâche", t.name) || t.name;
-      const newPoints = parseInt(prompt("Points", t.points) || t.points, 10);
+      const newPoints = parseFloat(prompt("Points", t.points) || t.points);
       data.autoTasks[index] = { ...t, name: newName, points: newPoints };
       saveData(data);
       renderSettingsAutoTasks();
     }
 
     function deleteAutoTask(index) {
+  if (!requireParent()) return;
       data.autoTasks.splice(index, 1);
       saveData(data);
       renderSettingsAutoTasks();
     }
 
     function generateAutoTasks() {
-      data.autoTasks.forEach(t => {
-        data.tasks.push({ name: t.name, person: t.person, points: t.points, done: false });
-      });
+  if (!requireParent()) return;
+      data.autoTasks.forEach(t => data.tasks.push({ name: t.name, points: t.points, done: false }));
       saveData(data);
       renderTasks();
-      alert("Tâches automatiques générées.");
+      toast("Tâches automatiques générées.");
     }
 
     // ---------- Paramètres : Niveaux ----------
     function renderSettingsLevelsInfo() {
-      const container = document.getElementById("settingsLevelsInfo");
-      container.innerHTML = "";
-      const levels = [
-        { range: "0–9 pts", label: "Niveau 1 · Débutant" },
-        { range: "10–24 pts", label: "Niveau 2 · Apprenti du foyer" },
-        { range: "25–39 pts", label: "Niveau 3 · Super aide" },
-        { range: "40–59 pts", label: "Niveau 4 · Pilier du foyer" },
-        { range: "60+ pts", label: "Niveau 5 · Héros du foyer" }
-      ];
-      levels.forEach(l => {
-        const item = document.createElement("div");
-        item.className = "settings-item";
-        item.innerHTML = `
-          <div>${l.range}</div>
-          <div class="settings-item-meta">${l.label}</div>
-        `;
-        container.appendChild(item);
-      });
+      const row = (kind, i, min, label, locked) => `
+        <div class="settings-item lvl-row">
+          <input type="number" min="${kind === "levels" ? 1 : 0}" ${kind === "levels" ? 'max="50" step="1"' : 'step="0.5"'} value="${min}" ${locked ? "disabled" : ""} data-kind="${kind}" data-i="${i}" data-f="min" aria-label="${kind === "levels" ? "Niveau de départ" : "XP minimum"}">
+          <input type="text" value="${esc(label)}" data-kind="${kind}" data-i="${i}" data-f="label" aria-label="Nom">
+          ${locked ? "" : `<button class="btn btn-danger" data-del="${kind}" data-i="${i}" aria-label="Supprimer">🗑</button>`}
+        </div>`;
+      document.getElementById("settingsLevelsInfo").innerHTML = data.levels.map((l, i) => row("levels", i, l.min, l.title, i === 0)).join("");
+      document.getElementById("settingsBadgesInfo").innerHTML = data.badges.map((b, i) => row("badges", i, b.min, b.name, false)).join("");
+      const xb = document.getElementById("xpBaseInput"), xs = document.getElementById("xpStepInput");
+      if (xb) { xb.value = data.xpBase; xs.value = data.xpStep; }
+    }
+
+    function levelsChanged(e) {
+  if (!requireParent()) return;
+      const el = e.target, k = el.dataset.kind;
+      if (!k) return;
+      const item = data[k][+el.dataset.i];
+      if (el.dataset.f === "min") {
+        let v = parseFloat(el.value);
+        if (isNaN(v) || v < 0) v = item.min;
+        item.min = k === "levels" ? Math.min(MAX_LEVEL, Math.max(1, Math.round(v))) : v;
+      } else if (k === "levels") {
+        item.title = el.value.trim() || item.title;
+      } else {
+        item.name = el.value.trim() || item.name;
+      }
+      data.levels.sort((a, b) => a.min - b.min);
+      data.badges.sort((a, b) => a.min - b.min);
+      saveData(data);
+      renderSettingsLevelsInfo();
+      renderFamily();
+    }
+
+    function levelsClick(e) {
+  if (!requireParent()) return;
+      const b = e.target.closest("[data-del]");
+      if (!b) return;
+      data[b.dataset.del].splice(+b.dataset.i, 1);
+      saveData(data);
+      renderSettingsLevelsInfo();
+      renderFamily();
+    }
+
+    function addLevelOrBadge(kind) {
+  if (!requireParent()) return;
+      const max = Math.max(0, ...data[kind].map(x => x.min));
+      data[kind].push(kind === "levels"
+        ? { min: Math.min(MAX_LEVEL, max + 5), title: "Nouveau titre" }
+        : { min: max + 10, name: "Nouveau badge" });
+      saveData(data);
+      renderSettingsLevelsInfo();
+      renderFamily();
     }
 
     // ---------- Paramètres : Réinitialisation ----------
     function resetData() {
+  if (!requireParent()) return;
       if (!confirm("Réinitialiser toutes les données (sauf les membres) ?")) return;
+      data.requests.filter(r => r.status === "pending").forEach(r => closeRequest(r, "refused", "Réinitialisation"));
+      const pinCopy = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, reqCopy = data.requests;
       const membersCopy = structuredClone(data.members);
-      const pointsCopy = structuredClone(data.points);
+      const pointsCopy = structuredClone(data.points), xpCopy = structuredClone(data.xp), missionsCopy = structuredClone(data.missions), curve = [data.xpBase, data.xpStep];
+      const levelsCopy = structuredClone(data.levels), badgesCopy = structuredClone(data.badges);
       data = structuredClone(defaultData);
       data.members = membersCopy;
       data.points = pointsCopy;
+      data.xp = xpCopy; data.missions = missionsCopy; data.levelsV5 = true; [data.xpBase, data.xpStep] = curve;
+      data.levels = levelsCopy;
+      data.badges = badgesCopy;
+      Object.assign(data, pinCopy); data.requests = reqCopy;
       saveData(data);
       renderAll();
-      alert("Données réinitialisées (sauf membres).");
+      toast("Données réinitialisées (sauf membres).");
     }
 
     // ---------- Paramètres : Import / Export ----------
     function exportJson() {
+  if (!requireParent()) return;
       const json = JSON.stringify(data, null, 2);
-      navigator.clipboard.writeText(json).then(() => {
-        alert("Données copiées dans le presse-papiers.");
+      (navigator.clipboard?.writeText(json) ?? Promise.reject()).then(() => {
+        toast("Données copiées dans le presse-papiers.");
       }).catch(() => {
-        alert("Impossible de copier. Tu peux les récupérer via localStorage.");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        a.download = "familiquest.json";
+        a.click();
+        toast("Sauvegarde téléchargée en fichier JSON.");
       });
     }
 
     function importJson() {
+  if (!requireParent()) return;
       const raw = document.getElementById("importJsonTextarea").value.trim();
       if (!raw) return;
       try {
         const imported = JSON.parse(raw);
-        data = imported;
+        if (!imported || !Array.isArray(imported.members)) throw new Error("format");
+        const keepPin = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, keepReq = data.requests;
+        data = Object.assign(structuredClone(defaultData), imported);
+        if (keepPin.pin) Object.assign(data, keepPin); data.requests = keepReq;
+        migrateV5();
+        data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
         saveData(data);
         renderAll();
-        alert("Données importées avec succès.");
+        document.getElementById("importJsonTextarea").value = "";
+        toast("Données importées avec succès.");
       } catch {
-        alert("JSON invalide.");
+        toast("JSON invalide.");
       }
     }
 
     // ---------- Sélecteurs de membres ----------
     function populateMemberSelects() {
       const selects = [
-        document.getElementById("taskPersonInput"),
         document.getElementById("penaltyPersonInput"),
-        document.getElementById("goalPersonInput"),
-        document.getElementById("settingsAutoTaskPersonInput")
+        document.getElementById("goalPersonInput")
       ];
       selects.forEach(sel => {
         sel.innerHTML = "";
@@ -1766,12 +3342,6 @@ function toggleTaskDone(index) {
       });
     }
 
-    // ---------- Sauvegarde globale ----------
-    function saveAll() {
-      saveData(data);
-      alert("Toutes les données ont été sauvegardées.");
-    }
-
     // ---------- Rendu global ----------
     function renderAll() {
       renderFamily();
@@ -1786,6 +3356,8 @@ function toggleTaskDone(index) {
       renderSettingsLevelsInfo();
       populateMemberSelects();
       renderHistory();
+      renderHome();
+      renderRequests(); renderSecurity(); updateSyncBadge(); renderSettingsMissions(); updateBell(); renderInstall();
 // Affichage du nom du clan
   document.getElementById("clanDisplay").textContent = data.clanName || "";
     }
@@ -1807,9 +3379,69 @@ function toggleTaskDone(index) {
       document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
       document.getElementById("importJsonBtn").addEventListener("click", importJson);
 
-      document.getElementById("saveAllBtn").addEventListener("click", saveAll);
+      document.getElementById("lockBtn").addEventListener("click", () => { if (isParent()) lockDevice(); else unlockParent(); });
+      document.getElementById("lockNowBtn").addEventListener("click", lockDevice);
+      document.getElementById("changePinBtn").addEventListener("click", changePin);
+      document.getElementById("syncNowBtn").addEventListener("click", syncNow);
+      document.getElementById("bellBtn").addEventListener("click", openNotifPanel);
+      document.getElementById("installCardBtn").addEventListener("click", installApp);
+      document.getElementById("installBtn").addEventListener("click", installApp);
+      document.getElementById("installLaterBtn").addEventListener("click", dismissInstall);
+      document.getElementById("checkUpdateBtn").addEventListener("click", () => checkForUpdate(true));
+      document.getElementById("updateBannerBtn").addEventListener("click", reloadForUpdate);
+      document.getElementById("resetRoleBtn").addEventListener("click", () => {
+        if (!requireParent() || !confirm("Ce téléphone redemandera son rôle (parent ou enfant). Continuer ?")) return;
+        device = { ...DEV_DEFAULT }; saveDevice(); location.reload();
+      });
+      document.getElementById("statsCard").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.p) { statsPeriod = b.dataset.p; renderStats(); }
+        else if ("c" in b.dataset) { statsChild = b.dataset.c; renderStats(); }
+      });
+      document.getElementById("historyCard").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if ("f" in b.dataset) { historyFilter = b.dataset.f; historyLimit = 30; renderHistory(); }
+        else if (b.id === "historyMore") { historyLimit += 30; renderHistory(); }
+      });
+      document.getElementById("requestsList").addEventListener("click", e => {
+        const b = e.target.closest("button[data-act]"); if (!b) return;
+        if (b.dataset.act === "ok") approveRequest(b.dataset.id);
+        else if (b.dataset.act === "no") refuseRequest(b.dataset.id);
+        else if (b.dataset.act === "cancel") cancelRequest(b.dataset.id);
+      });
 
-      renderAll();
+      const lvlSection = document.getElementById("levelsSection");
+      lvlSection.addEventListener("change", levelsChanged);
+      lvlSection.addEventListener("click", levelsClick);
+      document.getElementById("addLevelBtn").addEventListener("click", () => addLevelOrBadge("levels"));
+      document.getElementById("addMissionBtn").addEventListener("click", addMission);
+      document.getElementById("addExampleMissionsBtn").addEventListener("click", addExampleMissions);
+      document.getElementById("xpBaseInput").addEventListener("change", setXpCurve);
+      document.getElementById("xpStepInput").addEventListener("change", setXpCurve);
+      document.getElementById("addBadgeBtn").addEventListener("click", () => addLevelOrBadge("badges"));
+
+      // Barre de navigation du bas (générée depuis TABS)
+      document.getElementById("tabbar").addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (b) setTab(b.dataset.tab);
+      });
+      document.querySelector("main").addEventListener("click", e => {
+        const g = e.target.closest("[data-go]");
+        if (g) setTab(g.dataset.go);
+      });
+
+      document.getElementById("settingsAutoFreq").addEventListener("change", e => {
+        document.getElementById("settingsAutoDay").style.display = e.target.value === "weekly" ? "" : "none";
+      });
+
+      checkMonth();
+      runRecurring();
+      applyRole();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+        checkMonth(); runRecurring(); applyRole(); maybeShowCongrats();
+        Sync.start().then(() => Sync.flush());
+      });
     }
 
     // Expose quelques fonctions au scope global pour les boutons inline
@@ -1839,12 +3471,21 @@ function showRewardAnimation(text) {
 }
 document.getElementById("fq-enter-btn").addEventListener("click", () => {
   document.getElementById("fq-welcome").style.display = "none";
+  startFlow();
 });
 if ("serviceWorker" in navigator) {
+  const dejaControle = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!dejaControle) return;                       // première installation : rien à recharger
+    if (canReloadNow()) reloadForUpdate(); else showUpdateBanner();
+  });
   navigator.serviceWorker.register("service-worker.js")
-    .then(() => console.log("Service worker enregistré"))
+    .then(reg => { swReg = reg; checkForUpdate(false); setInterval(() => checkForUpdate(false), 60 * 60 * 1000); console.log("Service worker enregistré"); })
     .catch((err) => console.error("Erreur SW:", err));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastUpdateCheck > 10 * 60 * 1000) checkForUpdate(false); });
 }
+try { if (sessionStorage.getItem("fqUpdated")) { sessionStorage.removeItem("fqUpdated"); setTimeout(() => toast("✨ FamiliQuest vient d'être mise à jour"), 1200); } } catch { }
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TAB_IDS.includes(h)) setTab(h); });
 
 /* ============================
    ASSISTANT DE QUÊTE — CORRIGÉ
@@ -1858,6 +3499,7 @@ function showSetupWizard() {
 }
 
 function nextScreen(id) {
+  if (id === 3 && !wizardMembers.length) addMember();
   document.querySelectorAll(".wizard-screen").forEach(s => s.classList.add("hidden"));
   document.getElementById("screen-" + id).classList.remove("hidden");
 }
@@ -1881,6 +3523,7 @@ function addMember() {
 }
 
 function finishSetup() {
+  if (!requireParent()) return;
   const clanName = document.getElementById("clan-name").value.trim();
 
   const finalMembers = wizardMembers.map(card => {
@@ -1889,11 +3532,19 @@ function finishSetup() {
       name: inputs[0].value.trim(),
       role: inputs[1].value
     };
-  });
+  }).filter(m => m.name);
+
+  if (!finalMembers.length) {
+    toast("Ajoute au moins un héros.");
+    nextScreen(3);
+    return;
+  }
 
   // Injecter dans la structure complète de l’app
   data.members = finalMembers;
-  data.points = {};
+  data.points = Object.fromEntries(finalMembers.map(m => [m.name, 0]));
+  data.xp = Object.fromEntries(finalMembers.map(m => [m.name, 0]));
+  data.levelsV5 = true;
   data.tasks = [];
   data.rewards = [];
   data.penalties = [];
@@ -1916,9 +3567,7 @@ function finishSetup() {
 }
 
 // Si aucun membre → lancer l’assistant au démarrage
-if (!data.members || data.members.length === 0) {
-  showSetupWizard();
-}
+// (l'assistant de quête est lancé par startFlow(), une fois le rôle du téléphone choisi)
   </script>
 </body>
 </html>
