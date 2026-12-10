@@ -1,6 +1,40 @@
 // Incrémente cette version à chaque mise à jour de l'application
-const CACHE = "familiquest-v11";
-const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "familiquest-v12";
+const FICHIERS = [
+  "./",
+  "./index.html",
+  "./css/accueil.css",
+  "./css/base.css",
+  "./css/mise-en-page.css",
+  "./css/parametres.css",
+  "./css/responsive.css",
+  "./css/mobile.css",
+  "./css/roles.css",
+  "./css/cartes-nav.css",
+  "./js/core.js",
+  "./js/config.js",
+  "./js/roles.js",
+  "./js/stats.js",
+  "./js/gamification.js",
+  "./js/notifications.js",
+  "./js/pwa.js",
+  "./js/demandes.js",
+  "./js/sync.js",
+  "./js/cartes-accueil.js",
+  "./js/navigation.js",
+  "./js/donnees.js",
+  "./js/taches.js",
+  "./js/recompenses.js",
+  "./js/calendrier.js",
+  "./js/parametres.js",
+  "./js/rendu.js",
+  "./js/main.js",
+  "./js/demarrage.js",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => Promise.all(FICHIERS.map((f) => fetch(f, { cache: "reload" }).then((r) => c.put(f, r))))));
@@ -10,7 +44,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((cles) => Promise.all(cles.filter((k) => k.startsWith("familiquest-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
