@@ -1,8 +1,0 @@
-/* Famille sécurisée (morceau B) */
-.fq-sub { margin: 0.7rem 0 0.25rem; font-weight: 700; font-size: 0.9rem; }
-.fq-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.9rem; }
-.btn.fq-mini { min-height: 34px; padding: 0.2rem 0.7rem; font-size: 0.8rem; }
-.fq-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.08em; text-align: center; padding: 0.6rem 0.2rem; color: var(--accent, #39ff14); word-break: break-all; }
-.fq-qr { background: #fff; border-radius: 12px; padding: 6px; width: min(240px, 70%); margin: 0.3rem auto; }
-.fq-qr svg { display: block; width: 100%; height: auto; }
-.fq-codein { text-align: center; letter-spacing: 0.08em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
