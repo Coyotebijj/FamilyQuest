@@ -21,7 +21,10 @@ const fbBackend = {
     if (!firebase.apps.length) firebase.initializeApp(FQ_FIREBASE);
     this.db = firebase.firestore();
     try { this.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch { }
-    await firebase.auth().signInAnonymously();
+    // ne pas écraser une session e-mail (compte parent) : connexion anonyme seulement s'il n'y a aucune session
+    const a = firebase.auth();
+    await new Promise(r => { const t = setTimeout(r, 4000); const off = a.onAuthStateChanged(() => { clearTimeout(t); off(); r(); }); });
+    if (!a.currentUser) await a.signInAnonymously();
   },
   fam(code) { return this.db.collection("families").doc(code); },
   async pushState(code, json, v) { await this.fam(code).set({ s: json, v }); },
@@ -52,7 +55,8 @@ function updateSyncBadge() {
   if (!t) return;
   if (!Sync.available()) { t.textContent = SYNC_TXT.local; return; }
   let txt = SYNC_TXT[Sync.state];
-  if (Sync.state === "offline" && Sync.lastError) txt += " Détail : " + Sync.lastError + (/permission/i.test(Sync.lastError) ? " (vérifie les règles Firestore et l'authentification anonyme)." : ".");
+  if (Sync.state === "offline" && Sync.lastError) txt += " Détail : " + Sync.lastError + (/permission/i.test(Sync.lastError) ? (device.secure ? " (règles Spark-v3 publiées ? compte parent connecté ?)." : " (vérifie les règles Firestore et l'authentification anonyme).") : ".");
+  if (Sync.lastError === "fq/parent-login") txt += " Connecte-toi avec le compte famille (Paramètres › Compte parent).";
   if (Sync.lastOk) txt += " Dernière synchro : " + new Date(Sync.lastOk).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ".";
   t.textContent = txt;
 }
@@ -65,7 +69,9 @@ async function syncNow() {
 }
 function renderSecurity() {
   const c = document.getElementById("familyCodeText");
-  if (c) c.textContent = device.family || (Sync.available() ? "Pas encore créé" : "—");
+  if (c) c.textContent = device.secure ? "Synchronisation sécurisée (code non utilisé)" : (device.family || (Sync.available() ? "Pas encore créé" : "—"));
+  if (typeof renderAccount === "function") renderAccount();
+  if (typeof renderFam2 === "function") renderFam2();
 }
 
 const Sync = {
@@ -92,7 +98,7 @@ const Sync = {
     this.reset();
     this.setState("connecting");
     try {
-      this.b = window.__FQ_BACKEND__ || fbBackend;
+      this.b = window.__FQ_BACKEND__ || (device.secure ? fbBackend2 : fbBackend);
       await this.b.init();
       this.code = device.family; this.active = true;
       this.unsubs.push(this.b.onState(this.code, s => this.onRemoteState(s)));

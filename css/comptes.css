@@ -1,0 +1,4 @@
+/* Comptes parents (morceau A) */
+.fq-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.2rem; }
+.fq-hint { color: var(--muted, #9aa0b4); font-size: 0.82rem; line-height: 1.35; }
+.btn.fq-link { background: transparent; border: 0; box-shadow: none; color: var(--accent2); text-decoration: underline; min-height: 40px; }

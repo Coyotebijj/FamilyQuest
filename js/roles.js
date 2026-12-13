@@ -115,6 +115,8 @@ function createPin(done, noCancel) {
   }, { noCancel });
 }
 async function unlockParent() {
+  // synchro sécurisée : le serveur ne reconnaît un parent que par son compte, pas par le code : pas de mode parent sur un téléphone enfant
+  if (device.secure && device.base !== "parent") { toast("Sur un téléphone d'enfant, la validation se fait depuis le téléphone d'un parent (compte famille)."); return; }
   if (await askPinVerify("Code parent")) {
     if (device.base === "parent") device.locked = false; else device.until = Date.now() + UNLOCK_MS;
     saveDevice(); applyRole(); Sync.flush();
@@ -172,15 +174,20 @@ function askFamilyCode(title) {
   }));
 }
 async function roleChooser() {
-  const r = await choose("Qui utilise ce téléphone ?", [["parent", "👨‍👩‍👧 Un parent"], ["child", "🧒 Un enfant"]]);
-  if (r === "parent") await setupParent(); else await setupChild();
+  const r = await choose("Qui utilise ce téléphone ?", [["parent", "👨‍👩‍👧 Un parent"], ["child", "🧒 Un enfant"]].concat(Sync.available() ? [["join", "🎟️ J'ai un code d'invitation (enfant)"]] : []));
+  if (r === "join") { if (!(await FQSecure.childJoinFlow())) return roleChooser(); }
+  else if (r === "parent") await setupParent(); else await setupChild();
 }
 async function setupParent() {
   const backup = data;
   device = { ...DEV_DEFAULT, set: true, base: "parent" }; saveDevice();
   let joined = false;
   if (Sync.available()) {
-    const c = await choose("Ta famille existe déjà ?", [["new", "🌱 Non, je crée la famille"], ["join", "🔗 Oui, j'ai un code famille"]]);
+    const c = await choose("Ta famille existe déjà ?", [["new", "🌱 Non, je crée la famille"], ["join", "🔗 Oui, j'ai un code famille"], ["secure", "🔐 Me connecter avec le compte famille (sécurisé)"]]);
+    if (c === "secure") {
+      if (!(await FQSecure.parentLoginFlow())) { device = { ...DEV_DEFAULT }; saveDevice(); data = backup; persistLocal(); return roleChooser(); }
+      return;
+    }
     if (c === "join") {
       joined = await askFamilyCode("Code famille");
       if (!joined || !(await askPinVerify("Code parent"))) {
