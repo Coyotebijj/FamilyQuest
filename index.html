@@ -11,14 +11,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
   <title>Vie de famille & foyer</title>
-  <link rel="stylesheet" href="css/accueil.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/mise-en-page.css">
-  <link rel="stylesheet" href="css/parametres.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/mobile.css">
-  <link rel="stylesheet" href="css/roles.css">
-  <link rel="stylesheet" href="css/cartes-nav.css">
+  <link rel="stylesheet" href="css-accueil.css">
+  <link rel="stylesheet" href="css-base.css">
+  <link rel="stylesheet" href="css-mise-en-page.css">
+  <link rel="stylesheet" href="css-parametres.css">
+  <link rel="stylesheet" href="css-responsive.css">
+  <link rel="stylesheet" href="css-mobile.css">
+  <link rel="stylesheet" href="css-roles.css">
+  <link rel="stylesheet" href="css-cartes-nav.css">
+  <link rel="stylesheet" href="css-comptes.css">
+  <link rel="stylesheet" href="css-famille.css">
 </head>
 <body>
 <!-- Assistant de première installation -->
@@ -418,11 +420,16 @@
             <div class="settings-item"><div class="settings-item-main"><div><strong>Application</strong></div><div class="settings-item-meta" id="appVersionText"></div></div></div>
             <div class="settings-item"><div class="settings-item-main"><div><strong>Installation</strong></div><div class="settings-item-meta" id="installStatusText"></div></div></div>
             <div class="settings-item"><div class="settings-item-main"><div><strong>Code famille</strong></div><div class="settings-item-meta" id="familyCodeText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Compte parent</strong></div><div class="settings-item-meta" id="accountStatusText"></div></div></div>
+            <div class="settings-item"><div class="settings-item-main"><div><strong>Famille sécurisée</strong></div><div class="settings-item-meta" id="fam2StatusText"></div></div></div>
           </div>
           <div class="settings-inline-inputs" style="margin-top:0.6rem;">
             <button class="btn btn-primary no-data" id="installBtn">📲 Installer l'application</button>
             <button class="btn btn-secondary" id="checkUpdateBtn">⬆️ Vérifier les mises à jour</button>
             <button class="btn btn-secondary" id="syncNowBtn">🔄 Synchroniser maintenant</button>
+            <button class="btn btn-secondary" id="accountBtn">👤 Compte parent</button>
+            <button class="btn btn-secondary" id="fam2Btn">🔐 Famille sécurisée</button>
+            <button class="btn btn-secondary" id="joinBtn">🎟️ Rejoindre avec un code</button>
             <button class="btn btn-secondary" id="changePinBtn">🔑 Changer le code parent</button>
             <button class="btn btn-secondary" id="lockNowBtn">🔒 Verrouiller ce téléphone</button>
             <button class="btn btn-danger" id="resetRoleBtn">♻️ Changer le rôle de ce téléphone</button>
@@ -438,24 +445,28 @@
 
 
   <!-- Scripts classiques chargés dans l'ordre d'origine (portée globale partagée) -->
-  <script src="js/core.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/roles.js"></script>
-  <script src="js/stats.js"></script>
-  <script src="js/gamification.js"></script>
-  <script src="js/notifications.js"></script>
-  <script src="js/pwa.js"></script>
-  <script src="js/demandes.js"></script>
-  <script src="js/sync.js"></script>
-  <script src="js/cartes-accueil.js"></script>
-  <script src="js/navigation.js"></script>
-  <script src="js/donnees.js"></script>
-  <script src="js/taches.js"></script>
-  <script src="js/recompenses.js"></script>
-  <script src="js/calendrier.js"></script>
-  <script src="js/parametres.js"></script>
-  <script src="js/rendu.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/demarrage.js"></script>
+  <script src="js-core.js"></script>
+  <script src="js-config.js"></script>
+  <script src="js-roles.js"></script>
+  <script src="js-stats.js"></script>
+  <script src="js-gamification.js"></script>
+  <script src="js-notifications.js"></script>
+  <script src="js-pwa.js"></script>
+  <script src="js-demandes.js"></script>
+  <script src="js-sync.js"></script>
+  <script src="js-comptes.js"></script>
+  <script src="js-qrcode-lib.js"></script>
+  <script src="js-famille.js"></script>
+  <script src="js-securite.js"></script>
+  <script src="js-cartes-accueil.js"></script>
+  <script src="js-navigation.js"></script>
+  <script src="js-donnees.js"></script>
+  <script src="js-taches.js"></script>
+  <script src="js-recompenses.js"></script>
+  <script src="js-calendrier.js"></script>
+  <script src="js-parametres.js"></script>
+  <script src="js-rendu.js"></script>
+  <script src="js-main.js"></script>
+  <script src="js-demarrage.js"></script>
 </body>
 </html>
