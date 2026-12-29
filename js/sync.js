@@ -14,7 +14,8 @@ async function loadFirebase() {
   if (window.firebase && firebase.firestore && firebase.auth) return;
   for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) await loadScript(FB_SDK + f);
 }
-const fbBackend = {
+// Initialisation commune de Firebase (SDK, Firestore, session). La synchronisation elle-même est dans js/securite.js.
+const fbCore = {
   async init() {
     if (this.db) return;
     await loadFirebase();
@@ -25,19 +26,6 @@ const fbBackend = {
     const a = firebase.auth();
     await new Promise(r => { const t = setTimeout(r, 4000); const off = a.onAuthStateChanged(() => { clearTimeout(t); off(); r(); }); });
     if (!a.currentUser) await a.signInAnonymously();
-  },
-  fam(code) { return this.db.collection("families").doc(code); },
-  async pushState(code, json, v) { await this.fam(code).set({ s: json, v }); },
-  onState(code, cb) {
-    return this.fam(code).onSnapshot(
-      snap => { if (!snap.exists) return cb(null); try { cb(JSON.parse(snap.data().s)); } catch { } },
-      e => Sync.fail(e, true));
-  },
-  async addRequest(code, req) { await this.fam(code).collection("requests").doc(req.id).set(req); },
-  async setRequest(code, id, patch) { await this.fam(code).collection("requests").doc(id).set(patch, { merge: true }); },
-  async deleteRequest(code, id) { await this.fam(code).collection("requests").doc(id).delete(); },
-  onRequests(code, cb) {
-    return this.fam(code).collection("requests").onSnapshot(qs => cb(qs.docs.map(d => d.data())), e => Sync.fail(e, true));
   }
 };
 
@@ -55,7 +43,7 @@ function updateSyncBadge() {
   if (!t) return;
   if (!Sync.available()) { t.textContent = SYNC_TXT.local; return; }
   let txt = SYNC_TXT[Sync.state];
-  if (Sync.state === "offline" && Sync.lastError) txt += " Détail : " + Sync.lastError + (/permission/i.test(Sync.lastError) ? (device.secure ? " (règles Spark-v3 publiées ? compte parent connecté ?)." : " (vérifie les règles Firestore et l'authentification anonyme).") : ".");
+  if (Sync.state === "offline" && Sync.lastError) txt += " Détail : " + Sync.lastError + (/permission/i.test(Sync.lastError) ? " (compte parent connecté ? règles Firestore publiées ?)." : ".");
   if (Sync.lastError === "fq/parent-login") txt += " Connecte-toi avec le compte famille (Paramètres › Compte parent).";
   if (Sync.lastOk) txt += " Dernière synchro : " + new Date(Sync.lastOk).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ".";
   t.textContent = txt;
@@ -68,8 +56,6 @@ async function syncNow() {
   Sync.flush();
 }
 function renderSecurity() {
-  const c = document.getElementById("familyCodeText");
-  if (c) c.textContent = device.secure ? "Synchronisation sécurisée (code non utilisé)" : (device.family || (Sync.available() ? "Pas encore créé" : "—"));
   if (typeof renderAccount === "function") renderAccount();
   if (typeof renderFam2 === "function") renderFam2();
 }
@@ -98,7 +84,7 @@ const Sync = {
     this.reset();
     this.setState("connecting");
     try {
-      this.b = window.__FQ_BACKEND__ || (device.secure ? fbBackend2 : fbBackend);
+      this.b = window.__FQ_BACKEND__ || fbBackend2;
       await this.b.init();
       this.code = device.family; this.active = true;
       this.unsubs.push(this.b.onState(this.code, s => this.onRemoteState(s)));

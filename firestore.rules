@@ -1,34 +1,157 @@
 rules_version = '2';
+// ============================================================================
+//  FamiliQuest — règles Firestore « Spark-v4 » (étape D : ancien accès supprimé)
+//  Compatible Firebase Spark : aucune Cloud Function, aucun custom claim, aucun secret.
+//  Les rôles vivent dans des documents Firestore protégés par ces règles.
+//
+//  Décisions : inscription ouverte (tout compte e-mail vérifié peut créer SA famille, une seule :
+//  l'identifiant de la famille est l'UID du compte) ; un seul compte e-mail par famille (les parents
+//  se connectent avec le même compte) ; enfants rattachés par invitation (code / QR).
+//  Aucune invitation ne donne le rôle parent. L'ancien chemin du client v2.9 est supprimé :
+//  tout ce qui n'est pas autorisé ci-dessous est refusé.
+// ============================================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Une « famille » = un document (l'état de l'application) + une collection de demandes des enfants
-    match /families/{code} {
-      // Il faut connaître le code famille pour lire (la liste de toutes les familles est interdite)
-      allow get: if request.auth != null;
+    // ---------- identité ----------
+    function signedIn() { return request.auth != null; }
+    function provider() { return request.auth.token.firebase.sign_in_provider; }
+    // compte parent « réel » : e-mail + mot de passe, adresse vérifiée
+    function verifiedParentAccount() {
+      return signedIn() && provider() == 'password' && request.auth.token.email_verified == true;
+    }
 
-      // L'état est écrit en un seul bloc { s: texte, v: numéro de version }
-      allow create, update: if request.auth != null
-        && request.resource.data.keys().hasOnly(['s', 'v'])
-        && request.resource.data.s is string
-        && request.resource.data.v is number;
+    // ---------- chemins ----------
+    function famPath(fid) { return /databases/$(database)/documents/fq2/$(fid); }
+    function memPath(fid, u) { return /databases/$(database)/documents/fq2/$(fid)/members/$(u); }
+    // invitations à la racine : le code (jeton) suffit pour retrouver la famille (le champ fid est dans le document)
+    function invPath(t) { return /databases/$(database)/documents/fq2inv/$(t); }
+
+    // ---------- rôles (lus dans Firestore, jamais fournis par le client) ----------
+    function isMember(fid) { return signedIn() && exists(memPath(fid, request.auth.uid)); }
+    function isParent(fid) { return isMember(fid) && get(memPath(fid, request.auth.uid)).data.role == 'parent'; }
+    function myName(fid) { return get(memPath(fid, request.auth.uid)).data.memberName; }
+
+    function okName(n) { return n is string && n.size() >= 1 && n.size() <= 40; }
+
+    function memberShape(d) {
+      return d.keys().hasOnly(['role', 'memberName', 'joinedAt', 'inviteToken'])
+        && d.keys().hasAll(['role', 'memberName', 'joinedAt'])
+        && d.role in ['parent', 'child']
+        && okName(d.memberName)
+        && d.joinedAt == request.time;
+    }
+    // Amorçage : le propriétaire crée la famille ET son propre membre « parent » dans le même lot
+    function bootstrapOwner(fid) {
+      return verifiedParentAccount() && fid == request.auth.uid
+        && request.resource.data.role == 'parent'
+        && !exists(famPath(fid)) && existsAfter(famPath(fid))
+        && getAfter(famPath(fid)).data.ownerUid == request.auth.uid;
+    }
+    // Invitation : jeton unique, non expiré, créé par un parent ; consommé dans le même lot
+    function redeemInvite(fid) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['inviteToken'])
+        && d.inviteToken is string && d.inviteToken.size() >= 16 && d.inviteToken.size() <= 128
+        && get(invPath(d.inviteToken)).data.fid == fid
+        && get(invPath(d.inviteToken)).data.used == false
+        && get(invPath(d.inviteToken)).data.expiresAt > request.time
+        && d.role == 'child' && get(invPath(d.inviteToken)).data.role == 'child'
+        && get(invPath(d.inviteToken)).data.memberName == d.memberName
+        && getAfter(invPath(d.inviteToken)).data.used == true
+        && getAfter(invPath(d.inviteToken)).data.usedBy == request.auth.uid;
+    }
+
+    match /fq2/{fid} {
+      allow get: if isMember(fid);
+      allow list: if false;
+      // inscription ouverte, mais UNE famille par compte : l'identifiant de la famille = UID du créateur
+      allow create: if verifiedParentAccount() && fid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'createdAt', 'schema'])
+        && request.resource.data.keys().hasAll(['name', 'ownerUid', 'createdAt', 'schema'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.schema == 2
+        && request.resource.data.createdAt == request.time
+        && okName(request.resource.data.name);
+      allow update: if isParent(fid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && okName(request.resource.data.name);
       allow delete: if false;
 
-      match /requests/{id} {
-        allow read: if request.auth != null;
-
-        // Une demande ne peut être créée que « en attente »
-        allow create: if request.auth != null
-          && request.resource.data.status == 'pending'
-          && request.resource.data.id == id;
-
-        // Seuls l'état, la note et la date de décision peuvent changer ensuite
-        allow update: if request.auth != null
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'doneIso']);
-
-        // Nettoyage : seules les demandes déjà traitées peuvent être supprimées
-        allow delete: if request.auth != null && resource.data.status != 'pending';
+      // ----- membres : un document par compte (id = uid) ; le rôle n'est jamais modifiable par le client -----
+      match /members/{u} {
+        allow get, list: if isMember(fid);
+        allow create: if signedIn() && u == request.auth.uid
+          && memberShape(request.resource.data)
+          && (bootstrapOwner(fid) || redeemInvite(fid));
+        allow update: if isParent(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberName'])
+          && okName(request.resource.data.memberName);
+        allow delete: if isParent(fid) && u != request.auth.uid
+          && u != get(famPath(fid)).data.ownerUid;
       }
+
+      // ----- état de la famille (points, XP, tâches, récompenses, historique) : ÉCRITURE PARENT UNIQUEMENT -----
+      match /state/{docId} {
+        allow get, list: if isMember(fid);
+        allow create, update: if isParent(fid) && docId == 'main'
+          && request.resource.data.keys().hasOnly(['s', 'v'])
+          && request.resource.data.s is string && request.resource.data.s.size() <= 950000
+          && request.resource.data.v is number;
+        allow delete: if false;
+      }
+
+      // ----- demandes : l'enfant crée/annule les siennes ; seul un parent valide ou refuse -----
+      match /requests/{id} {
+        allow get, list: if isParent(fid) || (isMember(fid) && resource.data.uid == request.auth.uid);
+        allow create: if isMember(fid)
+          && request.resource.data.keys().hasOnly(['id', 'kind', 'person', 'label', 'points', 'ref', 'status', 'note', 'iso', 'date', 'doneIso', 'uid'])
+          && request.resource.data.keys().hasAll(['id', 'kind', 'person', 'label', 'ref', 'status', 'iso', 'uid'])
+          && request.resource.data.id == id
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.kind in ['task', 'reward']
+          && request.resource.data.person == myName(fid)
+          && request.resource.data.label is string && request.resource.data.label.size() <= 120
+          && request.resource.data.ref is string && request.resource.data.ref.size() <= 64
+          && (!('points' in request.resource.data) || request.resource.data.points is number)
+          && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 200));
+        // parent : pending -> approved | refused (| cancelled) ; enfant : uniquement pending -> cancelled sur SA demande
+        allow update: if resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'doneIso'])
+          && request.resource.data.status in ['approved', 'refused', 'cancelled']
+          && (isParent(fid)
+              || (isMember(fid) && resource.data.uid == request.auth.uid && request.resource.data.status == 'cancelled'));
+        allow delete: if isParent(fid) && resource.data.status != 'pending';
+      }
+    }
+
+    // ----- invitations (id = jeton aléatoire ≥ 16 caractères, 80 bits) : à la racine pour qu'un code seul suffise -----
+    match /fq2inv/{t} {
+      allow get: if signedIn();                   // le jeton est le secret ; pas de liste pour les non-parents
+      allow list: if signedIn() && isParent(resource.data.fid);
+      allow create: if signedIn() && t.size() >= 16 && t.size() <= 128
+        && request.resource.data.keys().hasOnly(['fid', 'role', 'memberName', 'createdBy', 'createdAt', 'expiresAt', 'used'])
+        && request.resource.data.keys().hasAll(['fid', 'role', 'memberName', 'createdBy', 'createdAt', 'expiresAt', 'used'])
+        && isParent(request.resource.data.fid)
+        && request.resource.data.role == 'child'                       // aucune invitation ne donne le rôle parent
+        && okName(request.resource.data.memberName)
+        && request.resource.data.used == false
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(7, 'd');
+      // marquage « utilisé » : uniquement dans le lot qui crée le membre correspondant
+      allow update: if signedIn()
+        && resource.data.used == false && resource.data.expiresAt > request.time
+        && request.resource.data.used == true
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.usedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedBy', 'usedAt'])
+        && !exists(memPath(resource.data.fid, request.auth.uid)) && existsAfter(memPath(resource.data.fid, request.auth.uid))
+        && getAfter(memPath(resource.data.fid, request.auth.uid)).data.inviteToken == t;
+      allow delete: if signedIn() && isParent(resource.data.fid);
     }
   }
 }

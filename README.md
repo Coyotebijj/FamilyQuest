@@ -1,32 +1,23 @@
-# FamiliQuest — structure du projet (v2.9, découpage « étape 1 »)
+# FamiliQuest : structure du projet
 
-Aucune logique n'a été modifiée : les fichiers `css/` et `js/` sont l'original coupé aux limites de sections, dans le même ordre.
+Application familiale gamifiée (tâches, missions, récompenses, niveaux), installable comme PWA, synchronisée par Firebase (offre gratuite Spark).
 
 ```
-index.html            structure HTML (assistant, écrans, panneau Paramètres) + liens vers css/ et js/
-css/                  chargés dans cet ordre (la cascade est inchangée)
-  accueil.css  base.css  mise-en-page.css  parametres.css  responsive.css  mobile.css  roles.css  cartes-nav.css
-js/                   scripts classiques chargés dans cet ordre (portée globale partagée, comme avant)
-  core.js           utilitaires (esc, toast, sélecteur de membre)
-  config.js         ← configuration Firebase (la seule chose à éditer pour changer de projet)
-  roles.js          parent / enfant, PIN, première utilisation, code famille
-  stats.js          statistiques + historique
-  gamification.js   XP, niveaux, badges, missions du jour
-  notifications.js  cloche et notifications du téléphone
-  pwa.js            installation, mises à jour
-  demandes.js       demandes « j'ai fait » / « j'achète », validation
-  sync.js           synchronisation Firebase (SDK compat chargé à la demande)
-  cartes-accueil.js cartes et écran d'accueil
-  navigation.js  donnees.js  taches.js  recompenses.js  calendrier.js  parametres.js  rendu.js
-  main.js           init() et liaisons d'événements
-  demarrage.js      animation, enregistrement du service worker, assistant de démarrage
-service-worker.js   cache v12 : précache de tous les fichiers ci-dessus ; ne supprime plus que les caches « familiquest-* »
-manifest.json  apple-touch-icon.png  screenshot-*.png  firestore.rules (règles d'origine, inchangées)
-securite/           conception Spark, règles candidates, tests (rien n'est déployé)
-tools/split.py      script reproductible du découpage (prouve l'équivalence octet pour octet)
+index.html           structure HTML (écran d'accueil, écrans, panneau Paramètres) + liens vers css/ et js/
+css/                 chargés dans l'ordre : accueil, base, mise-en-page, parametres, responsive, mobile, roles, cartes-nav, comptes, famille
+js/                  scripts classiques, chargés dans l'ordre d'index.html (portée globale partagée)
+  core, config         utilitaires ; configuration Firebase (la seule chose à éditer pour changer de projet)
+  roles                parent / enfant, code parent (PIN), première utilisation
+  stats, gamification, notifications, pwa, demandes
+  sync                 état de la synchronisation, file d'attente, initialisation de Firebase (fbCore)
+  comptes              comptes parents (e-mail, vérification, mot de passe oublié)
+  qrcode-lib, famille  famille sécurisée, invitations (code et QR code), rattachement
+  securite             synchronisation sécurisée (fq2/…) et activation par téléphone
+  cartes-accueil, navigation, donnees, taches, recompenses, calendrier, parametres, rendu, main, demarrage
+service-worker.js    cache hors ligne (réseau d'abord) ; version à incrémenter à chaque mise à jour
+firestore.rules      règles de sécurité Firestore à publier dans la console Firebase
+manifest.json  icon-*.png  apple-touch-icon.png  screenshot-*.png     installation PWA
+GUIDE-FIREBASE.md    mise en service de la synchronisation
 ```
 
-Pourquoi des scripts classiques et pas des modules ES : le code partage ~150 fonctions/variables globales et 21 gestionnaires `onclick=` en ligne.
-Passer aux modules ES demanderait de réécrire ces liaisons ; ce sera plus sûr de le faire en même temps que la suppression des gestionnaires en ligne (étape sécurité).
-
-⚠ `icon-192.png` et `icon-512.png` (référencés par le manifeste et le service worker) ne faisaient pas partie des fichiers fournis : ils doivent rester dans le dépôt.
+La sécurité repose sur les règles Firestore (parents = compte e-mail vérifié, enfants = invitation) : voir `GUIDE-FIREBASE.md`. Ne les modifie pas sans relancer les tests.

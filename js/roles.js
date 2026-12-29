@@ -1,8 +1,12 @@
 // ===== Rôles : parent / enfant (verrouillage par code) =====
 const DEV_KEY = "fqDevice";
-const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "" };
+const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "", secure: false };
 function loadDevice() {
-  try { return Object.assign({}, DEV_DEFAULT, JSON.parse(localStorage.getItem(DEV_KEY) || "{}")); }
+  try {
+    const d = Object.assign({}, DEV_DEFAULT, JSON.parse(localStorage.getItem(DEV_KEY) || "{}"));
+    if (!d.secure) d.family = "";            // reste de l'ancienne synchronisation (code famille) : téléphone traité comme local
+    return d;
+  }
   catch { return { ...DEV_DEFAULT }; }
 }
 let device = loadDevice();
@@ -143,69 +147,28 @@ function chooseMe(cb) {
 const needMe = cb => (meValid() ? cb() : chooseMe(cb));
 
 // ----- première utilisation d'un téléphone -----
-const genFamilyCode = () => Array.from({ length: 6 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
-function showFamilyCode() {
-  return new Promise(res => dialog(`<h3>Code famille</h3><p style="margin:0">À saisir sur le téléphone de chaque enfant :</p><div style="font-size:2rem;letter-spacing:.25em;text-align:center;color:var(--accent)">${esc(device.family)}</div><small style="color:var(--muted)">Tu le retrouveras dans Paramètres › Famille et sécurité.</small><button class="btn btn-primary" data-ok>J'ai noté le code</button>`,
-    (box, close) => { box.querySelector("[data-ok]").onclick = () => { close(); res(); }; }));
-}
-async function joinFamily(code) {
-  const old = data;
-  data = structuredClone(defaultData); data.requests = [];
-  device.family = code; saveDevice(); Sync.reset(); Sync.noPush = true;
-  const ok = await Sync.start();
-  const r = ok ? await Sync.waitFirst(10000) : "offline";
-  if (r !== "state") { Sync.reset(); device.family = ""; saveDevice(); data = old; persistLocal(); }
-  Sync.noPush = false;
-  return r;
-}
-function askFamilyCode(title) {
-  return new Promise(resolve => dialog(`<h3>${esc(title)}</h3><p style="margin:0;color:var(--muted)">Le code est dans Paramètres › Famille et sécurité, sur le téléphone d'un parent.</p><input class="fq-field" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="CODE FAMILLE" aria-label="Code famille"><div class="fq-err"></div><button class="btn btn-primary" data-ok>Rejoindre</button><button class="btn btn-secondary" data-cancel>Retour</button>`, (box, close) => {
-    const inp = box.querySelector("input"), err = box.querySelector(".fq-err"), ok = box.querySelector("[data-ok]");
-    const go = async () => {
-      const code = inp.value.trim().toUpperCase(); if (!code) return;
-      ok.disabled = true; err.style.color = "var(--muted)"; err.textContent = "Connexion…";
-      const res = await joinFamily(code);
-      ok.disabled = false; err.style.color = "var(--danger)";
-      if (res === "state") { close(); resolve(true); return; }
-      err.textContent = res === "offline" ? "Pas de connexion à la synchro. Vérifie le réseau." : res === "missing" ? "Code famille introuvable." : "Pas de réponse, réessaie.";
-    };
-    ok.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
-    box.querySelector("[data-cancel]").onclick = () => { close(); resolve(false); };
-  }));
-}
 async function roleChooser() {
-  const r = await choose("Qui utilise ce téléphone ?", [["parent", "👨‍👩‍👧 Un parent"], ["child", "🧒 Un enfant"]].concat(Sync.available() ? [["join", "🎟️ J'ai un code d'invitation (enfant)"]] : []));
-  if (r === "join") { if (!(await FQSecure.childJoinFlow())) return roleChooser(); }
-  else if (r === "parent") await setupParent(); else await setupChild();
+  const r = await choose("Qui utilise ce téléphone ?", [["parent", "👨‍👩‍👧 Un parent"], ["child", Sync.available() ? "🧒 Un enfant (avec un code d'invitation)" : "🧒 Un enfant"]]);
+  if (r === "parent") await setupParent(); else await setupChild();
 }
 async function setupParent() {
   const backup = data;
-  device = { ...DEV_DEFAULT, set: true, base: "parent" }; saveDevice();
-  let joined = false;
   if (Sync.available()) {
-    const c = await choose("Ta famille existe déjà ?", [["new", "🌱 Non, je crée la famille"], ["join", "🔗 Oui, j'ai un code famille"], ["secure", "🔐 Me connecter avec le compte famille (sécurisé)"]]);
+    const c = await choose("Ce téléphone est celui d'un parent", [["secure", "🔐 Me connecter avec le compte famille"], ["local", "🌱 Démarrer sans synchronisation (je me connecterai ensuite)"]]);
     if (c === "secure") {
-      if (!(await FQSecure.parentLoginFlow())) { device = { ...DEV_DEFAULT }; saveDevice(); data = backup; persistLocal(); return roleChooser(); }
-      return;
+      if (!(await FQSecure.parentLoginFlow())) { data = backup; persistLocal(); return roleChooser(); }
+      return;                                   // le code parent se crée dans startFlow
     }
-    if (c === "join") {
-      joined = await askFamilyCode("Code famille");
-      if (!joined || !(await askPinVerify("Code parent"))) {
-        Sync.reset(); device = { ...DEV_DEFAULT }; saveDevice(); data = backup; persistLocal();
-        return roleChooser();
-      }
-    } else { device.family = genFamilyCode(); saveDevice(); }
   }
-  if (!joined && !data.pin) await new Promise(r => createPin(r, true));
-  if (!joined) await Sync.start();
-  if (!joined && device.family) await showFamilyCode();
+  device = { ...DEV_DEFAULT, set: true, base: "parent" }; saveDevice();
+  if (!data.pin) await new Promise(r => createPin(r, true));
 }
 async function setupChild() {
-  const backup = data;
-  device = { ...DEV_DEFAULT, set: true, base: "child" }; saveDevice();
-  if (Sync.available()) {
-    if (!(await askFamilyCode("Code famille"))) { device = { ...DEV_DEFAULT }; saveDevice(); data = backup; return roleChooser(); }
+  if (Sync.available()) {                       // enfant : toujours rattaché par une invitation (code saisi)
+    if (await FQSecure.childJoinFlow()) return;
+    return roleChooser();
   }
+  device = { ...DEV_DEFAULT, set: true, base: "child" }; saveDevice();
   if (!data.members.length) { toast("Pas encore de membres : un parent doit d'abord configurer l'app."); return; }
   await new Promise(r => chooseMe(r));
 }
@@ -215,7 +178,6 @@ async function startFlow() {
     if (data.pin) toast("Pour plus de sécurité, choisis un nouveau code (6 chiffres minimum).");
     await new Promise(r => createPin(r, true));
   }
-  if (isParent() && Sync.available() && !device.family) { device.family = genFamilyCode(); saveDevice(); await Sync.start(); await showFamilyCode(); }
   if (isParent() && (!data.members || !data.members.length)) showSetupWizard();
   checkMonth(); runRecurring(); applyRole(); maybeShowCongrats();
   if (device.set && !isParent() && data.members.length && !meValid()) chooseMe(() => applyRole());

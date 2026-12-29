@@ -8,7 +8,7 @@ const FQFam = {
   KEY: "fqFamily2",
   mine() { try { return JSON.parse(localStorage.getItem(this.KEY) || "null"); } catch { return null; } },
   save(v) { try { v ? localStorage.setItem(this.KEY, JSON.stringify(v)) : localStorage.removeItem(this.KEY); } catch { } },
-  async db() { await fbBackend.init(); return fbBackend.db; },
+  async db() { await fbCore.init(); return fbCore.db; },
   uid() { const u = firebase.auth().currentUser; return u ? u.uid : ""; },
   cleanName(n) { return String(n || "").trim().replace(/\s+/g, " ").slice(0, 40); },
 
@@ -100,7 +100,7 @@ const FQFam = {
 function renderFam2() {
   const t = document.getElementById("fam2StatusText"); if (!t) return;
   const m = FQFam.mine();
-  t.textContent = m ? "Rattaché · " + (m.role === "parent" ? "parent" : "enfant") + " · " + m.memberName + (device.secure ? " · synchro sécurisée 🔐" : " · ancienne synchro") : "Pas encore (voir « Famille sécurisée »).";
+  t.textContent = m ? "Rattaché · " + (m.role === "parent" ? "parent" : "enfant") + " · " + m.memberName + (device.secure ? " · synchro sécurisée 🔐" : " · synchro non activée") : "Pas encore (voir « Famille sécurisée »).";
 }
 const famDate = ms => new Date(ms).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 function qrSvg(text) { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); }
@@ -138,8 +138,8 @@ async function famDialog() {
           <div class="fq-sub">Invitations en attente</div>
           ${inv.length ? inv.map(x => `<div class="fq-row"><span>${esc(x.memberName)} · jusqu'à ${famDate(x.expiresAt.toMillis())}</span><span><button class="btn btn-secondary fq-mini" data-act="see" data-code="${esc(x.code)}" type="button">Afficher</button> <button class="btn btn-secondary fq-mini" data-act="rev" data-code="${esc(x.code)}" type="button">Annuler</button></span></div>`).join("") : `<div class="fq-hint">Aucune.</div>`}
           <div class="fq-sub">Synchronisation sur ce téléphone</div>
-          ${device.secure ? `<div class="fq-hint">🔐 Sécurisée : seul un parent connecté peut écrire les points, l'XP et les validations.</div><button class="btn btn-secondary" data-act="secure-off" type="button">Revenir à l'ancienne synchronisation</button>`
-            : `<div class="fq-hint">Ancienne synchronisation (code famille) : non protégée. Une sauvegarde JSON est téléchargée à l'activation ; traite d'abord les demandes en attente.</div><button class="btn btn-primary" data-act="secure-on" type="button">Activer la synchronisation sécurisée</button>`}
+          ${device.secure ? `<div class="fq-hint">🔐 Sécurisée : seul un parent connecté peut écrire les points, l'XP et les validations.</div>`
+            : `<div class="fq-hint">Ce téléphone n'est pas encore synchronisé avec la famille sécurisée. Une sauvegarde JSON est téléchargée à l'activation ; traite d'abord les demandes en attente.</div><button class="btn btn-primary" data-act="secure-on" type="button">Activer la synchronisation sécurisée</button>`}
           <div class="fq-sub">Inviter un enfant</div>
           ${kids.length ? `<div class="fq-tabs">${kids.map(k => `<button class="btn btn-secondary" data-act="inv-child" data-name="${esc(k.name)}" type="button">${esc(k.name)}</button>`).join("")}</div>` : `<div class="fq-hint">Ajoute d'abord les enfants dans Paramètres › Membres.</div>`}`;
       } catch (e) { fail(e); body.innerHTML = ""; }
@@ -165,7 +165,6 @@ async function famDialog() {
         else if (a === "see") { const x = view.inv.find(i => i.code === b.dataset.code); showInvite(x.code, x.memberName, x.expiresAt.toMillis()); }
         else if (a === "copy") await copyText(FQFam.fmt(b.dataset.code));
         else if (a === "secure-on") { await FQSecure.enable(); toast("Synchronisation sécurisée activée ✅"); await show(); }
-        else if (a === "secure-off") { await FQSecure.disable(); toast("Ancienne synchronisation rétablie."); await show(); }
         else if (a === "rev") { await FQFam.revokeInvite(b.dataset.code); await show(); }
         else if (a === "rm") { if (confirm("Retirer cet appareil de la famille ?")) { await FQFam.removeMember(view.loc.fid, b.dataset.uid); await show(); } }
       } catch (er) { fail(er); }

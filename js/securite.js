@@ -1,13 +1,12 @@
 // ===== Synchronisation sécurisée (sécurisation · morceau C) =====
-// Même interface que fbBackend (voir js-sync.js) mais sur le chemin protégé fq2/{famille}/… :
+// Synchronisation de la famille sur le chemin protégé fq2/{famille}/… (interface attendue par Sync, voir js/sync.js) :
 //  - l'état de la famille (points, XP, tâches…) n'est écrit que par un parent (règles Spark-v3) ;
 //  - le code parent (PIN) ne quitte JAMAIS le téléphone : il est retiré de l'état envoyé et conservé localement ;
 //  - un enfant ne lit et ne crée que SES demandes ; seul un parent les valide ou les refuse.
-// Activation par téléphone et réversible : l'ancienne synchronisation (code famille) n'est ni modifiée ni supprimée.
 const fbBackend2 = {
   async init() {
-    await fbBackend.init();                                   // SDK, Firestore, session (anonyme seulement s'il n'y en a aucune)
-    this.db = fbBackend.db;
+    await fbCore.init();                                      // SDK, Firestore, session (anonyme seulement s'il n'y en a aucune)
+    this.db = fbCore.db;
     const u = firebase.auth().currentUser;
     if (device.base === "parent" && (!u || u.isAnonymous)) throw { code: "fq/parent-login" };
   },
@@ -46,24 +45,20 @@ const FQSecure = {
       a.download = "familiquest-sauvegarde-" + dkey(new Date()) + ".json"; a.click();
     } catch { }
   },
-  // Passe CE téléphone sur la synchronisation sécurisée (retour possible avec disable()).
+  // Rattache CE téléphone à la famille sécurisée (envoie ses données locales si la famille n'en a pas encore).
   async enable() {
     const loc = FQFam.mine(); if (!loc) throw { code: "fq/no-family" };
     if (loc.role === "parent") await FQFam.ensureParent();
     if (data.requests.some(r => r.status === "pending")) throw { code: "fq/pending" };   // une demande ne peut être créée que par l'enfant lui-même
     if (device.base === "parent") this.backup();
-    const before = { family: device.family, secure: device.secure, me: device.me, legacy: device.legacyFamily };
-    device.legacyFamily = device.family || ""; device.family = loc.fid; device.secure = true;
+    const before = { family: device.family, secure: device.secure, me: device.me };
+    device.family = loc.fid; device.secure = true;
     if (loc.role === "child") device.me = loc.memberName;
     saveDevice(); Sync.reset();
     const ok = await Sync.start();
-    if (!ok) { device.family = before.family; device.secure = before.secure; device.me = before.me; device.legacyFamily = before.legacy; saveDevice(); Sync.reset(); await Sync.start(); throw { code: Sync.lastError || "offline" }; }
+    if (!ok) { device.family = before.family; device.secure = before.secure; device.me = before.me; saveDevice(); Sync.reset(); await Sync.start(); throw { code: Sync.lastError || "offline" }; }
     if (loc.role === "parent") Sync.flush();
     renderSecurity(); return true;
-  },
-  async disable() {
-    device.secure = false; device.family = device.legacyFamily || ""; delete device.legacyFamily; saveDevice();
-    Sync.reset(); await Sync.start(); Sync.flush(); renderSecurity();
   },
   // ----- téléphone neuf : parent, avec le compte famille -----
   async parentLoginFlow() {
