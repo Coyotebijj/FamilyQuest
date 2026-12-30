@@ -5,6 +5,7 @@ function loadDevice() {
   try {
     const d = Object.assign({}, DEV_DEFAULT, JSON.parse(localStorage.getItem(DEV_KEY) || "{}"));
     if (!d.secure) d.family = "";            // reste de l'ancienne synchronisation (code famille) : téléphone traité comme local
+    if (d.base === "parent") d.locked = false;   // un téléphone de parent reste toujours en mode parent (plus de cadenas)
     return d;
   }
   catch { return { ...DEV_DEFAULT }; }
@@ -127,7 +128,8 @@ async function unlockParent() {
   }
 }
 function lockDevice() {
-  if (device.base === "parent") device.locked = true; else device.until = 0;
+  if (device.base === "parent") return;            // téléphone de parent : pas de verrouillage ni de bascule vers un profil enfant
+  device.until = 0;
   saveDevice();
   applyRole();
   if (!meValid()) chooseMe(() => applyRole());
@@ -199,6 +201,7 @@ function applyRole() {
   document.body.classList.toggle("kid", !p);
   const ic = document.getElementById("lockIcon"), lb = document.getElementById("lockLbl");
   if (ic) { ic.textContent = p ? "🔒" : "🔓"; lb.textContent = p ? "Verrouiller" : "Mode parent"; }
+  const lk = document.getElementById("lockBtn"); if (lk) lk.style.display = device.set && device.base === "parent" ? "none" : "";   // pas de cadenas sur un téléphone de parent
   clearTimeout(roleTimer);
   if (p && device.base !== "parent") roleTimer = setTimeout(applyRole, Math.max(1000, device.until - Date.now() + 300));
   if (!p) document.getElementById("settingsOverlay").classList.remove("active");

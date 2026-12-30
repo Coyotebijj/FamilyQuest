@@ -73,7 +73,7 @@ Le bouton **🔄 Synchroniser maintenant** relance la connexion. Sans réseau, t
 ## Ce qu'il faut savoir (limites)
 - Les parents partagent le même compte : on ne peut pas savoir lequel a validé une demande. Pour retirer l'accès à quelqu'un, change le mot de passe du compte.
 - N'importe qui peut créer un compte et sa propre famille (une par compte) ; un appareil malveillant peut tenter d'épuiser le quota gratuit (pas de limitation de débit sous Spark).
-- Pas de double authentification. Un téléphone parent déverrouillé donne tous les pouvoirs.
+- Pas de double authentification. Un téléphone de parent reste toujours en mode parent (pas de cadenas) : protège-le avec le verrouillage de ton téléphone, car quiconque l'ouvre a tous les pouvoirs de parent.
 - Un enfant peut modifier l'affichage de **son** téléphone, mais rien n'est écrit sur la base : il n'a aucun droit d'écriture.
 - **Deux parents en même temps** : si deux parents modifient dans la même seconde, la dernière modification gagne.
 - **Taille** : l'application garde la base légère (demandes traitées supprimées après 30 jours, historique ancien résumé au-delà de 3 000 lignes). L'offre gratuite suffit très largement à une famille.

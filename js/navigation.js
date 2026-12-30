@@ -3,9 +3,9 @@ let currentTab = TAB_IDS.includes(location.hash.slice(1)) ? location.hash.slice(
 function tabsForRole() {
   const t = [
     { id: "home", icon: "🏠", label: "Accueil" },
+    { id: "family", icon: "👨‍👩‍👧", label: "Famille" },
     { id: "tasks", icon: "✅", label: "Tâches" },
-    { id: "shop", icon: "🎁", label: "Récompenses", short: "Récomp." },
-    { id: "family", icon: "👨‍👩‍👧", label: "Famille" }
+    { id: "shop", icon: "🎁", label: "Récompenses", short: "Récomp." }
   ];
   if (isParent()) t.push({ id: "settings", icon: "⚙️", label: "Paramètres" });
   return t;
