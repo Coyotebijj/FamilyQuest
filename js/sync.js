@@ -69,6 +69,7 @@ const Sync = {
   // dead = l'écoute temps réel s'est arrêtée (ex. règles refusées) : on la relance toute seule toutes les 15 s
   fail(e, dead) {
     console.error("Synchro :", e); this.lastError = (e && (e.code || e.message)) || String(e); this.setState("offline");
+    FQConnect.checkRemoved();
     if (dead) {
       this.active = false;
       if (!this.retryTimer) this.retryTimer = setTimeout(() => { this.retryTimer = null; this.start().then(ok => ok && this.flush()); }, 15000);
@@ -106,7 +107,7 @@ const Sync = {
   },
   onRemoteState(s) {
     this.setState("online");
-    if (!s) { this.remoteMissing = true; if (isParent()) this.schedulePush(true); return; }
+    if (!s) { FQConnect.checkRemoved(); this.remoteMissing = true; if (isParent()) this.schedulePush(true); return; }
     this.gotState = true; this.remoteMissing = false;
     const rv = s._v || 0, lv = data._v || 0;
     if (rv > lv) applyRemote(s);

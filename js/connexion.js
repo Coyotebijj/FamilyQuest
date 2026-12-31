@@ -76,6 +76,23 @@ const FQConnect = {
     Object.keys(localStorage).filter(k => /^fq/.test(k) || k === STORAGE_KEY || k === DEV_KEY).forEach(k => localStorage.removeItem(k));
     location.reload();
   },
+  // téléphone enfant : famille supprimée (ou appareil retiré) => déconnexion et effacement
+  checking: false,
+  async checkRemoved() {
+    if (this.checking || !device.secure || device.base !== "child" || !device.family) return;
+    const u = window.firebase && firebase.auth && firebase.auth().currentUser;
+    if (!u || !fbCore.db) return;
+    this.checking = true;
+    let removed = false;
+    try {   // réponse du SERVEUR exigée : hors ligne, on n'efface rien
+      removed = !(await fbCore.db.collection("fq2").doc(device.family).collection("members").doc(u.uid).get({ source: "server" })).exists;
+    } catch (e) { removed = e.code === "permission-denied"; }
+    this.checking = false;
+    if (!removed) return;
+    Sync.reset(); clearTimeout(Sync.retryTimer);
+    try { sessionStorage.setItem("fqRemoved", "1"); } catch { }
+    await this.eraseLocal();
+  },
   async deleteCloud(fid) {
     const db = fbCore.db, fam = db.collection("fq2").doc(fid);
     await fam.collection("state").doc("main").delete();   // en premier : refusé = rien n'est supprimé (règles pas publiées)
@@ -115,4 +132,5 @@ const FQConnect = {
     }
   }
 };
+try { if (sessionStorage.getItem("fqRemoved")) { sessionStorage.removeItem("fqRemoved"); setTimeout(() => toast("Ce téléphone n'est plus relié à la famille : ses données ont été effacées."), 1500); } } catch { }
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#deleteAccountBtn")) FQConnect.remove(); });
