@@ -1,6 +1,6 @@
 // ===== Rôles : parent / enfant (verrouillage par code) =====
 const DEV_KEY = "fqDevice";
-const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "", secure: false };
+const DEV_DEFAULT = { set: false, base: "child", locked: false, until: 0, me: null, family: "", secure: false, local: false };
 function loadDevice() {
   try {
     const d = Object.assign({}, DEV_DEFAULT, JSON.parse(localStorage.getItem(DEV_KEY) || "{}"));
@@ -128,34 +128,28 @@ function chooseMe(cb) {
 }
 const needMe = cb => (meValid() ? cb() : chooseMe(cb));
 
-// ----- première utilisation d'un téléphone -----
-async function roleChooser() {
-  const r = await choose("Qui utilise ce téléphone ?", [["parent", "👨‍👩‍👧 Un parent"], ["child", Sync.available() ? "🧒 Un enfant (avec un code d'invitation)" : "🧒 Un enfant"]]);
-  if (r === "parent") await setupParent(); else await setupChild();
+// ----- page de connexion : tant que ni le compte famille ni le compte local n'a été choisi -----
+async function welcome() {
+  const opts = [["local", "📱 Compte local (ce téléphone seulement)"]];
+  if (Sync.available()) opts.unshift(["account", "👨‍👩‍👧 Compte famille (parent)"]);
+  if (Sync.available()) opts.push(["child", "🧒 Enfant (avec un code d'invitation)"]);
+  const c = await choose("Bienvenue sur FamiliQuest : comment te connecter ?", opts);
+  if (c === "local") return setupLocal();
+  const backup = data, before = { ...device };
+  if (data.members.length) FQSecure.backup();   // copie de sécurité avant de charger les données en ligne
+  const ok = c === "account" ? await FQSecure.parentLoginFlow() : await FQSecure.childJoinFlow();
+  if (ok) return;
+  Sync.reset(); data = backup; persistLocal(); device = before; saveDevice();
+  return welcome();
 }
-async function setupParent() {
-  const backup = data;
-  if (Sync.available()) {
-    const c = await choose("Ce téléphone est celui d'un parent", [["secure", "🔐 Me connecter avec le compte famille"], ["local", "🌱 Démarrer sans synchronisation (je me connecterai ensuite)"]]);
-    if (c === "secure") {
-      if (!(await FQSecure.parentLoginFlow())) { data = backup; persistLocal(); return roleChooser(); }
-      return;                                   // le code parent se crée dans startFlow
-    }
-  }
-  device = { ...DEV_DEFAULT, set: true, base: "parent" }; saveDevice();
-  if (!data.pin) await new Promise(r => createPin(r, true));
-}
-async function setupChild() {
-  if (Sync.available()) {                       // enfant : toujours rattaché par une invitation (code saisi)
-    if (await FQSecure.childJoinFlow()) return;
-    return roleChooser();
-  }
-  device = { ...DEV_DEFAULT, set: true, base: "child" }; saveDevice();
-  if (!data.members.length) { toast("Pas encore de membres : un parent doit d'abord configurer l'app."); return; }
-  await new Promise(r => chooseMe(r));
+async function setupLocal() {
+  device = device.set ? { ...device, local: true } : { ...DEV_DEFAULT, set: true, base: "parent", local: true };
+  saveDevice();
+  if (device.base === "parent" && !data.pin) await new Promise(r => createPin(r, true));
 }
 async function startFlow() {
-  if (!device.set) await roleChooser(); else await Sync.start();
+  if (device.set) await Sync.start();
+  if (!device.set || (!device.secure && !device.local)) await welcome();
   if (isParent() && !pinIsStrong()) {
     if (data.pin) toast("Pour plus de sécurité, choisis un nouveau code (6 chiffres minimum).");
     await new Promise(r => createPin(r, true));
