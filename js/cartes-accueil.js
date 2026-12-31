@@ -132,7 +132,6 @@ function renderHome() {
     const n = data.requests.filter(r => r.status === "pending").length;
     hero.innerHTML = `<div class="hero-hello">${greeting()} 👋</div>
       <div class="hero-line">${n ? `<strong>${n}</strong> demande${plural(n)} à valider` : "Tout est à jour ✨"}</div>
-      ${device.base !== "parent" ? `<div class="item-sub">🔓 Mode parent temporaire : il se referme tout seul.</div>` : ""}
       <div class="item-sub">${data.tasks.length} tâche${plural(data.tasks.length)} en cours</div>`;
   } else if (me) {
     const pts = data.points[me] || 0, xp = xpOf(me), nb = nextBadge(xp);

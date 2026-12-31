@@ -15,8 +15,6 @@
       document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
       document.getElementById("importJsonBtn").addEventListener("click", importJson);
 
-      document.getElementById("lockBtn").addEventListener("click", () => { if (isParent()) lockDevice(); else unlockParent(); });
-      document.getElementById("lockNowBtn").addEventListener("click", lockDevice);
       document.getElementById("changePinBtn").addEventListener("click", changePin);
       document.getElementById("syncNowBtn").addEventListener("click", syncNow);
       document.getElementById("bellBtn").addEventListener("click", openNotifPanel);

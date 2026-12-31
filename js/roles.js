@@ -12,7 +12,6 @@ function loadDevice() {
 }
 let device = loadDevice();
 const saveDevice = () => localStorage.setItem(DEV_KEY, JSON.stringify(device));
-const UNLOCK_MS = 10 * 60 * 1000;
 const uid = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join("");
 const plural = n => (n > 1 ? "s" : "");
 const persistLocal = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -20,17 +19,13 @@ const meValid = () => !!device.me && data.members.some(m => m.name === device.me
 const pendingReq = (kind, ref, person) => data.requests.find(r => r.status === "pending" && r.kind === kind && r.ref === ref && (!person || r.person === person));
 const pubReq = r => ({ id: r.id, kind: r.kind, person: r.person, label: r.label, points: r.points, ref: r.ref, status: r.status, note: r.note || "", iso: r.iso, date: r.date || "", doneIso: r.doneIso || "" });
 
-// Parent : téléphone de parent déverrouillé, ou déverrouillé temporairement (10 min) avec le code
+// Parent : uniquement un téléphone configuré comme téléphone de parent
 function isParent() {
-  if (!device.set) return false;
-  return device.base === "parent" ? !device.locked : Date.now() < (device.until || 0);
+  return !!device.set && device.base === "parent";
 }
 function requireParent() {
-  if (isParent()) {
-    if (device.base !== "parent") { device.until = Date.now() + UNLOCK_MS; saveDevice(); }
-    return true;
-  }
-  toast("Réservé aux parents 🔒");
+  if (isParent()) return true;
+  toast("Réservé aux parents");
   return false;
 }
 
@@ -119,21 +114,6 @@ function createPin(done, noCancel) {
     }, { noCancel });
   }, { noCancel });
 }
-async function unlockParent() {
-  // synchro sécurisée : le serveur ne reconnaît un parent que par son compte, pas par le code : pas de mode parent sur un téléphone enfant
-  if (device.secure && device.base !== "parent") { toast("Sur un téléphone d'enfant, la validation se fait depuis le téléphone d'un parent (compte famille)."); return; }
-  if (await askPinVerify("Code parent")) {
-    if (device.base === "parent") device.locked = false; else device.until = Date.now() + UNLOCK_MS;
-    saveDevice(); applyRole(); Sync.flush();
-  }
-}
-function lockDevice() {
-  if (device.base === "parent") return;            // téléphone de parent : pas de verrouillage ni de bascule vers un profil enfant
-  device.until = 0;
-  saveDevice();
-  applyRole();
-  if (!meValid()) chooseMe(() => applyRole());
-}
 function changePin() { if (requireParent()) createPin(null, false); }
 
 function chooseMe(cb) {
@@ -185,28 +165,12 @@ async function startFlow() {
   if (device.set && !isParent() && data.members.length && !meValid()) chooseMe(() => applyRole());
 }
 
-function updateLockTimer() {
-  const el = document.getElementById("lockTimer"); if (!el) return;
-  const temp = isParent() && device.base !== "parent";
-  el.textContent = temp ? Math.max(1, Math.ceil((device.until - Date.now()) / 60000)) + " min" : "";
-  const lb = document.getElementById("lockBtn");
-  if (lb) lb.title = temp ? "Mode parent temporaire : se referme tout seul" : "";
-}
-setInterval(updateLockTimer, 15000);
-
-let roleTimer;
 function applyRole() {
   const p = isParent();
   document.body.classList.toggle("parent", p);
   document.body.classList.toggle("kid", !p);
-  const ic = document.getElementById("lockIcon"), lb = document.getElementById("lockLbl");
-  if (ic) { ic.textContent = p ? "🔒" : "🔓"; lb.textContent = p ? "Verrouiller" : "Mode parent"; }
-  const lk = document.getElementById("lockBtn"); if (lk) lk.style.display = device.set && device.base === "parent" ? "none" : "";   // pas de cadenas sur un téléphone de parent
-  clearTimeout(roleTimer);
-  if (p && device.base !== "parent") roleTimer = setTimeout(applyRole, Math.max(1000, device.until - Date.now() + 300));
   if (!p) document.getElementById("settingsOverlay").classList.remove("active");
   buildTabbar(); setTab(currentTab, true);
-  updateLockTimer();
   runMissions();
   renderAll();
   notifyRequests();

@@ -71,10 +71,6 @@
 }
 
 [data-tab="shop"] strong { display: block; margin: 0.2rem 0 0.5rem; }
-#lockBtn { position: relative; }
-.lock-timer { position: absolute; right: -3px; bottom: -5px; background: var(--accent2); color: #000; border-radius: 999px;
-  font-size: 0.7rem; font-weight: 700; padding: 0 6px; line-height: 17px; }
-.lock-timer:empty { display: none; }
 .cards { margin-top: 0.7rem; }
 .no-data { display: none !important; }
 .rank-pts { white-space: nowrap; }
