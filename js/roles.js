@@ -13,7 +13,7 @@ function loadDevice() {
 let device = loadDevice();
 const saveDevice = () => localStorage.setItem(DEV_KEY, JSON.stringify(device));
 const UNLOCK_MS = 10 * 60 * 1000;
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const uid = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(36).padStart(2, "0")).join("");
 const plural = n => (n > 1 ? "s" : "");
 const persistLocal = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 const meValid = () => !!device.me && data.members.some(m => m.name === device.me);

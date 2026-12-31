@@ -1,5 +1,5 @@
 // Incrémente cette version à chaque mise à jour de l'application
-const CACHE = "familiquest-v17";
+const CACHE = "familiquest-v18";
 const FICHIERS = [
   "./",
   "./index.html",
