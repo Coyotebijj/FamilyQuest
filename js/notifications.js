@@ -1,7 +1,7 @@
 // ===== Phase 8 : centre de notifications (dans l'app + notifications du téléphone) =====
 const NOTIF_KEY = "fqNotifs", NOTIF_PREF = "fqNotifOs";
 const loadNotifs = () => { try { return JSON.parse(localStorage.getItem(NOTIF_KEY)) || []; } catch { return []; } };
-const saveNotifs = l => localStorage.setItem(NOTIF_KEY, JSON.stringify(l.slice(-50)));
+const saveNotifs = l => localStorage.setItem(NOTIF_KEY, JSON.stringify(l.slice(-10)));
 const osSupported = () => typeof Notification !== "undefined";
 const osEnabled = () => osSupported() && Notification.permission === "granted" && localStorage.getItem(NOTIF_PREF) !== "off";
 
@@ -36,7 +36,7 @@ async function enableOsNotifs() {
 function openNotifPanel() {
   dialog("", (box, close) => {
     const paint = () => {
-      const list = loadNotifs().slice().reverse().slice(0, 30);
+      const list = loadNotifs().slice().reverse().slice(0, 10);
       const perm = osSupported() ? Notification.permission : "unsupported", on = osEnabled();
       let state, btn = "";
       if (perm === "unsupported") state = "Ce navigateur n'affiche pas les notifications du téléphone. Les alertes restent visibles ici et dans l'application.";

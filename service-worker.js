@@ -1,5 +1,5 @@
 // Incrémente cette version à chaque mise à jour de l'application
-const CACHE = "familiquest-v22";
+const CACHE = "familiquest-v23";
 const FICHIERS = [
   "./",
   "./index.html",
@@ -26,6 +26,7 @@ const FICHIERS = [
   "./js/qrcode-lib.js",
   "./js/famille.js",
   "./js/securite.js",
+  "./js/connexion.js",
   "./js/cartes-accueil.js",
   "./js/navigation.js",
   "./js/donnees.js",

@@ -129,15 +129,14 @@ function chooseMe(cb) {
 const needMe = cb => (meValid() ? cb() : chooseMe(cb));
 
 // ----- page de connexion : tant que ni le compte famille ni le compte local n'a été choisi -----
-const markChosen = () => { device.chosen = true; saveDevice(); };
+const markChosen = () => { device.chosen = 23; saveDevice(); };
 async function welcome() {
-  if (device.chosen || (device.set && device.secure && device.base !== "parent")) return;   // déjà choisi, ou enfant rattaché
+  if (device.chosen === 23 || (device.set && device.secure && device.base !== "parent")) return;   // déjà choisi, ou enfant rattaché
   const on = Sync.available(), opts = [];
-  if (on) opts.push(["account", device.secure ? "👨‍👩‍👧 Continuer avec le compte famille" : "👨‍👩‍👧 Compte famille (parent)"]);
+  if (on) opts.push(["account", "👨‍👩‍👧 Compte famille (parent)"]);
   opts.push(["local", "📱 Compte local (ce téléphone seulement)"]);
   if (on && !device.set) opts.push(["child", "🧒 Enfant (avec un code d'invitation)"]);
   const c = await choose("Bienvenue sur FamiliQuest : comment te connecter ?", opts);
-  if (c === "account" && device.secure) return markChosen();
   if (c === "local") {
     if (device.secure) {
       if (!confirm("Passer en compte local ? Ce téléphone ne sera plus synchronisé.")) return welcome();
@@ -148,7 +147,7 @@ async function welcome() {
   }
   const backup = data, before = { ...device };
   if (data.members.length) FQSecure.backup();   // copie de sécurité avant de charger les données en ligne
-  const ok = c === "account" ? await FQSecure.parentLoginFlow() : await FQSecure.childJoinFlow();
+  const ok = c === "account" ? await FQConnect.parent() : await FQSecure.childJoinFlow();
   if (ok) return markChosen();
   Sync.reset(); data = backup; persistLocal(); device = before; saveDevice();
   return welcome();

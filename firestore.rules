@@ -32,6 +32,9 @@ service cloud.firestore {
     function isParent(fid) { return isMember(fid) && get(memPath(fid, request.auth.uid)).data.role == 'parent'; }
     function myName(fid) { return get(memPath(fid, request.auth.uid)).data.memberName; }
 
+    // le titulaire du compte peut supprimer SA famille (suppression de compte)
+    function isOwner(fid) { return verifiedParentAccount() && fid == request.auth.uid; }
+
     function okName(n) { return n is string && n.size() >= 1 && n.size() <= 40; }
 
     function memberShape(d) {
@@ -76,7 +79,7 @@ service cloud.firestore {
       allow update: if isParent(fid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
         && okName(request.resource.data.name);
-      allow delete: if false;
+      allow delete: if isOwner(fid);
 
       // ----- membres : un document par compte (id = uid) ; le rôle n'est jamais modifiable par le client -----
       match /members/{u} {
@@ -87,8 +90,8 @@ service cloud.firestore {
         allow update: if isParent(fid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberName'])
           && okName(request.resource.data.memberName);
-        allow delete: if isParent(fid) && u != request.auth.uid
-          && u != get(famPath(fid)).data.ownerUid;
+        allow delete: if isOwner(fid) || (isParent(fid) && u != request.auth.uid
+          && u != get(famPath(fid)).data.ownerUid);
       }
 
       // ----- état de la famille (points, XP, tâches, récompenses, historique) : ÉCRITURE PARENT UNIQUEMENT -----
@@ -98,7 +101,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['s', 'v'])
           && request.resource.data.s is string && request.resource.data.s.size() <= 950000
           && request.resource.data.v is number;
-        allow delete: if false;
+        allow delete: if isOwner(fid);
       }
 
       // ----- demandes : l'enfant crée/annule les siennes ; seul un parent valide ou refuse -----
@@ -122,7 +125,7 @@ service cloud.firestore {
           && request.resource.data.status in ['approved', 'refused', 'cancelled']
           && (isParent(fid)
               || (isMember(fid) && resource.data.uid == request.auth.uid && request.resource.data.status == 'cancelled'));
-        allow delete: if isParent(fid) && resource.data.status != 'pending';
+        allow delete: if isOwner(fid) || (isParent(fid) && resource.data.status != 'pending');
       }
     }
 
