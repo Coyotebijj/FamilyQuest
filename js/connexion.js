@@ -71,7 +71,8 @@ const FQConnect = {
       }
     }
   },
-  eraseLocal() {
+  async eraseLocal() {
+    try { if (window.firebase && firebase.auth) await firebase.auth().signOut(); } catch { }   // la session Firebase survit sinon à l'effacement
     Object.keys(localStorage).filter(k => /^fq/.test(k) || k === STORAGE_KEY || k === DEV_KEY).forEach(k => localStorage.removeItem(k));
     location.reload();
   },
@@ -86,9 +87,9 @@ const FQConnect = {
     if (!requireParent()) return;
     let i = null;
     const loc = FQFam.mine();
-    if (device.secure || loc) {
-      try { i = await FQAuth.info(); } catch { toast("Pas de réseau : réessaie."); return; }
-      if (!i && device.secure) { toast("Connecte-toi d'abord (Compte parent)."); return; }
+    if (FQAuth.available()) {   // toujours vérifier la session, même sur un téléphone non synchronisé
+      try { i = await FQAuth.info(); } catch { if (device.secure || loc) { toast("Pas de réseau : réessaie."); return; } }
+      if (!i && (device.secure || loc)) { toast("Connecte-toi d'abord au compte famille, puis recommence."); accountDialog("login"); return; }
     }
     const r = await this.ask("Supprimer le compte", i ? "Le compte " + i.email + " et toutes les données en ligne de la famille seront supprimés définitivement. Une sauvegarde est téléchargée avant." : "Les données de ce téléphone seront effacées. Aucun compte en ligne n'est concerné. Une sauvegarde est téléchargée avant.",
       [["word", "text", "Écris SUPPRIMER"], ...(i ? [["pw", "password", "Mot de passe"]] : [])], [["ok", "Supprimer définitivement"], ["cancel", "Annuler"]]);
@@ -105,8 +106,13 @@ const FQConnect = {
         if (i.verified) await this.deleteCloud(i.uid);
         await u.delete();
       }
-      setTimeout(() => this.eraseLocal(), 1500);   // laisse le temps à la sauvegarde de partir
-    } catch (e) { toast(FQAuth.message(e)); Sync.start(); }
+      await this.ask("Suppression terminée", i ? "Le compte et les données en ligne sont supprimés." : "Les données de ce téléphone vont être effacées. Aucun compte en ligne n'a été supprimé.", [], [["ok", "OK"]]);
+      await this.eraseLocal();
+    } catch (e) {
+      const why = e && e.code === "permission-denied" ? "Firebase a refusé : publie les nouvelles règles (firestore.rules) dans la console, puis recommence." : FQAuth.message(e);
+      await this.ask("Suppression non terminée", why, [], [["ok", "Fermer"]]);
+      Sync.start();
+    }
   }
 };
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#deleteAccountBtn")) FQConnect.remove(); });
