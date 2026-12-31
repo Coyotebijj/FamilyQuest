@@ -8,6 +8,8 @@ function showRewardAnimation(text) {
     div.remove();
   }, 1200);
 }
+// page de connexion : une seule fois, par-dessus l'écran d'accueil, avant d'entrer dans la quête
+window.addEventListener("load", () => welcome());
 document.getElementById("fq-enter-btn").addEventListener("click", () => {
   document.getElementById("fq-welcome").style.display = "none";
   startFlow();
