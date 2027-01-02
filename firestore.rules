@@ -111,6 +111,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['id', 'kind', 'person', 'label', 'points', 'ref', 'status', 'note', 'iso', 'date', 'doneIso', 'uid'])
           && request.resource.data.keys().hasAll(['id', 'kind', 'person', 'label', 'ref', 'status', 'iso', 'uid'])
           && request.resource.data.id == id
+          && id.matches('^[a-z0-9]{1,64}$')
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.status == 'pending'
           && request.resource.data.kind in ['task', 'reward']

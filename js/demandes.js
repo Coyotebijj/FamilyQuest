@@ -132,7 +132,7 @@ function renderRequests() {
       const lab = r.kind === "task"
         ? `✅ <strong>${esc(r.person)}</strong> a fait : ${esc(r.label)} <small>+${r.points} pt${plural(r.points)}</small>`
         : `🎁 <strong>${esc(r.person)}</strong> veut : ${esc(r.label)} <small>−${r.points} pt${plural(r.points)}</small>`;
-      return `<div class="req-row"><div>${lab}<small>${esc(r.date || "")}</small></div><div class="req-actions"><button class="btn btn-primary" data-act="ok" data-id="${r.id}">${r.kind === "task" ? "Valider" : "Accepter"}</button><button class="btn btn-danger" data-act="no" data-id="${r.id}">Refuser</button></div></div>`;
+      return `<div class="req-row"><div>${lab}<small>${esc(r.date || "")}</small></div><div class="req-actions"><button class="btn btn-primary" data-act="ok" data-id="${esc(r.id)}">${r.kind === "task" ? "Valider" : "Accepter"}</button><button class="btn btn-danger" data-act="no" data-id="${esc(r.id)}">Refuser</button></div></div>`;
     }).join("") : '<div class="settings-item-meta">Aucune demande pour le moment.</div>';
   } else {
     const mine = data.requests.filter(r => r.person === device.me && r.status !== "cancelled").slice(-8).reverse();
@@ -142,7 +142,7 @@ function renderRequests() {
       const st = r.status === "pending" ? '<span class="req-state-pending">⏳ en attente</span>'
         : r.status === "approved" ? '<span class="req-state-approved">✔ validée</span>'
         : `<span class="req-state-refused">✖ refusée</span>${r.note ? " <small>" + esc(r.note) + "</small>" : ""}`;
-      const cancel = r.status === "pending" ? `<div class="req-actions"><button class="btn btn-secondary" data-act="cancel" data-id="${r.id}">Annuler</button></div>` : "";
+      const cancel = r.status === "pending" ? `<div class="req-actions"><button class="btn btn-secondary" data-act="cancel" data-id="${esc(r.id)}">Annuler</button></div>` : "";
       return `<div class="req-row"><div>${r.kind === "task" ? "✅" : "🎁"} ${esc(r.label)} <small>${st}</small></div>${cancel}</div>`;
     }).join("") : '<div class="settings-item-meta">Appuie sur « J\'ai terminé » dans Tâches, ou « Demander » dans Récompenses.</div>';
   }

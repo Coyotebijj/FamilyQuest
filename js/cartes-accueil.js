@@ -10,14 +10,14 @@ function taskCard(t, index, compact) {
   const sub = tag + (req ? `<div class="item-sub">⏳ ${esc(req.person)} a terminé · à valider</div>` : "");
   let actions;
   if (P) {
-    actions = `<button class="btn btn-primary" onclick="toggleTaskDone(${index})">✅ Valider</button>` + (compact ? "" :
-      `<button class="btn btn-secondary" onclick="editTask(${index})">✏️ Modifier</button>
-       <button class="btn btn-secondary" onclick="duplicateTask(${index})">Dupliquer</button>
-       <button class="btn btn-danger" onclick="deleteTask(${index})">Supprimer</button>`);
+    actions = `<button class="btn btn-primary" data-action="toggleTaskDone" data-arg="${index}">✅ Valider</button>` + (compact ? "" :
+      `<button class="btn btn-secondary" data-action="editTask" data-arg="${index}">✏️ Modifier</button>
+       <button class="btn btn-secondary" data-action="duplicateTask" data-arg="${index}">Dupliquer</button>
+       <button class="btn btn-danger" data-action="deleteTask" data-arg="${index}">Supprimer</button>`);
   } else if (req) {
     actions = `<div class="req-state-pending item-wait">⏳ En attente de validation</div>`;
   } else {
-    actions = `<button class="btn btn-primary" onclick="askTask('${esc(t.id)}')">✅ J'ai terminé</button>`;
+    actions = `<button class="btn btn-primary" data-action="askTask" data-arg="${esc(t.id)}">✅ J'ai terminé</button>`;
   }
   return `<div class="item"><div class="item-top"><div><div class="item-title">${esc(t.name)}</div>${sub}</div>${ptsChip(t.points)}</div><div class="item-actions">${actions}</div></div>`;
 }
@@ -64,16 +64,16 @@ function rewardCard(r, index) {
   const P = isParent(), me = meValid() ? device.me : null, pts = me ? (data.points[me] || 0) : 0;
   let actions = "", sub = "";
   if (P) {
-    actions = `<button class="btn btn-primary" onclick="buyReward(${index})">Acheter</button>
-      <button class="btn btn-secondary" onclick="editReward(${index})">✏️ Modifier</button>
-      <button class="btn btn-danger" onclick="deleteReward(${index})">Supprimer</button>`;
+    actions = `<button class="btn btn-primary" data-action="buyReward" data-arg="${index}">Acheter</button>
+      <button class="btn btn-secondary" data-action="editReward" data-arg="${index}">✏️ Modifier</button>
+      <button class="btn btn-danger" data-action="deleteReward" data-arg="${index}">Supprimer</button>`;
   } else if (me && pendingReq("reward", r.id, me)) {
     actions = `<div class="req-state-pending item-wait">⏳ En attente d'accord</div>`;
   } else if (me && pts < r.points) {
     const k = r.points - pts;
     sub = `<div class="xp"><i style="width:${Math.round(pts / r.points * 100)}%"></i></div><div class="item-sub">Il te manque ${k} pt${plural(k)}</div>`;
   } else {
-    actions = `<button class="btn btn-primary" onclick="askReward('${esc(r.id)}')">🎁 Demander</button>`;
+    actions = `<button class="btn btn-primary" data-action="askReward" data-arg="${esc(r.id)}">🎁 Demander</button>`;
   }
   return `<div class="item"><div class="item-top"><div class="item-title">${esc(r.desc)}</div><span class="pts">${r.points} pt${plural(r.points)}</span></div>${sub}${actions ? `<div class="item-actions">${actions}</div>` : ""}</div>`;
 }
@@ -118,8 +118,8 @@ function renderGoals() {
   box.innerHTML = data.goals.length ? data.goals.map((g, i) =>
     `<div class="item"><div class="item-top"><div><div class="item-title">${esc(g.text)}</div><div class="item-sub">${esc(g.person)}</div></div>
       <span class="goal-state${g.done ? " ok" : ""}">${g.done ? "✔ Atteint" : "En cours"}</span></div>
-      ${P ? `<div class="item-actions"><button class="btn btn-secondary" onclick="toggleGoalDone(${i})">${g.done ? "Annuler" : "✅ Valider"}</button>
-      <button class="btn btn-danger" onclick="deleteGoal(${i})">Supprimer</button></div>` : ""}</div>`
+      ${P ? `<div class="item-actions"><button class="btn btn-secondary" data-action="toggleGoalDone" data-arg="${i}">${g.done ? "Annuler" : "✅ Valider"}</button>
+      <button class="btn btn-danger" data-action="deleteGoal" data-arg="${i}">Supprimer</button></div>` : ""}</div>`
   ).join("") : emptyMsg("Aucun objectif cette semaine.");
 }
 

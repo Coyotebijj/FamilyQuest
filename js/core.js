@@ -35,3 +35,12 @@ function pickMember(title, cb) {
   document.body.appendChild(o);
 }
 
+
+// boutons : data-action nomme la fonction (liste fermée), data-arg reste une simple donnée
+const ACTIONS = "nextScreen addMember finishSetup editMission deleteMission toggleTaskDone editTask duplicateTask deleteTask askTask buyReward editReward deleteReward askReward toggleGoalDone deleteGoal editMember deleteMember editAutoTask deleteAutoTask".split(" ");
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-action]");
+  if (!b || b.disabled || !ACTIONS.includes(b.dataset.action)) return;
+  const { action, arg } = b.dataset;
+  window[action](...(arg === undefined ? [] : [action.startsWith("ask") ? arg : Number(arg)]));
+});

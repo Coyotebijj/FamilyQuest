@@ -34,7 +34,7 @@
       Chaque famille possède sa propre légende.<br>
       Aujourd’hui, vous allez écrire la vôtre.
     </p>
-    <button class="wizard-btn" onclick="nextScreen(2)">Répondre à l’appel</button>
+    <button class="wizard-btn" data-action="nextScreen" data-arg="2">Répondre à l’appel</button>
   </section>
 
   <!-- Écran 2 — Le Nom du Clan -->
@@ -42,7 +42,7 @@
     <h1 class="wizard-title">Le Nom du Clan</h1>
     <p class="wizard-text">Quel nom portera votre foyer dans cette aventure ?</p>
     <input id="clan-name" class="wizard-input" placeholder="Nom du clan">
-    <button class="wizard-btn" onclick="nextScreen(3)">Continuer</button>
+    <button class="wizard-btn" data-action="nextScreen" data-arg="3">Continuer</button>
   </section>
 
   <!-- Écran 3 — Les Héros du Foyer -->
@@ -52,8 +52,8 @@
 
     <div id="members-list"></div>
 
-    <button class="wizard-btn" onclick="addMember()">Ajouter un Héros</button>
-    <button class="wizard-btn" onclick="nextScreen(4)">Continuer</button>
+    <button class="wizard-btn" data-action="addMember">Ajouter un Héros</button>
+    <button class="wizard-btn" data-action="nextScreen" data-arg="4">Continuer</button>
   </section>
 
   <!-- Écran 4 — Le Serment du Clan -->
@@ -64,7 +64,7 @@
       Ensemble, vous accomplirez des quêtes, gagnerez des points,<br>
       et transformerez chaque jour en aventure.
     </p>
-    <button class="wizard-btn" onclick="finishSetup()">Entrer dans la Quête</button>
+    <button class="wizard-btn" data-action="finishSetup">Entrer dans la Quête</button>
   </section>
 
 </div>
@@ -75,7 +75,7 @@
     <div class="fq-logo">FQ</div>
     <h1 class="fq-welcome-title">FamiliQuest</h1>
     <p class="fq-welcome-slogan">Chaque jour est une quête en famille.</p>
-    <p class="fq-welcome-slogan"><small>Version 25</small></p>
+    <p class="fq-welcome-slogan"><small>Version 27</small></p>
     <button id="fq-enter-btn">Entrer dans la quête</button>
   </div>
 </div>

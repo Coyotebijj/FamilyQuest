@@ -15,8 +15,8 @@
             </div>
           </div>
           <div class="settings-actions">
-            <button class="btn btn-secondary" onclick="editMember(${index})">Modifier</button>
-            <button class="btn btn-danger" onclick="deleteMember(${index})">Supprimer</button>
+            <button class="btn btn-secondary" data-action="editMember" data-arg="${index}">Modifier</button>
+            <button class="btn btn-danger" data-action="deleteMember" data-arg="${index}">Supprimer</button>
           </div>
         `;
         list.appendChild(item);
@@ -125,8 +125,8 @@
             </div>
           </div>
           <div class="settings-actions">
-            <button class="btn btn-secondary" onclick="editAutoTask(${index})">Modifier</button>
-            <button class="btn btn-danger" onclick="deleteAutoTask(${index})">Supprimer</button>
+            <button class="btn btn-secondary" data-action="editAutoTask" data-arg="${index}">Modifier</button>
+            <button class="btn btn-danger" data-action="deleteAutoTask" data-arg="${index}">Supprimer</button>
           </div>
         `;
         list.appendChild(item);
@@ -280,7 +280,7 @@
         const imported = JSON.parse(raw);
         if (!imported || !Array.isArray(imported.members)) throw new Error("format");
         const keepPin = { pin: data.pin, pinSalt: data.pinSalt, pinLen: data.pinLen }, keepReq = data.requests;
-        data = Object.assign(structuredClone(defaultData), imported);
+        data = Object.assign(structuredClone(defaultData), cleanImport(imported));
         if (keepPin.pin) Object.assign(data, keepPin); data.requests = keepReq;
         migrateV5();
         data.stats = Object.assign({ tasksDone: {}, penalties: {}, rewardsBought: {} }, data.stats);
@@ -338,3 +338,13 @@
       });
     }
 
+
+// sauvegarde importée : aucun texte ne peut former du HTML, les champs chiffrés restent des nombres
+function cleanImport(v, key = "") {
+  const numeric = /^(points|xp|min|dow|pinLen|xpBase|xpStep|_v|tasksDone|rewardsBought)$/.test(key);
+  const text = t => String(t).replace(/</g, "‹").replace(/>/g, "›").replace(/"/g, "”");
+  if (Array.isArray(v)) return v.map(x => cleanImport(x));
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [text(k), numeric ? Number(x) || 0 : cleanImport(x, k)]));
+  if (numeric) return Number(v) || 0;
+  return typeof v === "string" ? text(v) : v;
+}

@@ -153,7 +153,7 @@ function renderSettingsMissions() {
   if (!list) return;
   list.innerHTML = data.missions.length ? data.missions.map((m, i) =>
     `<div class="settings-item"><div class="settings-item-main"><div><div><strong>${esc(m.name)}</strong></div><div class="settings-item-meta">${m.points} pt${plural(m.points)} · pour chaque enfant, chaque jour</div></div></div>
-     <div class="settings-actions"><button class="btn btn-secondary" onclick="editMission(${i})">Modifier</button><button class="btn btn-danger" onclick="deleteMission(${i})">Supprimer</button></div></div>`
+     <div class="settings-actions"><button class="btn btn-secondary" data-action="editMission" data-arg="${i}">Modifier</button><button class="btn btn-danger" data-action="deleteMission" data-arg="${i}">Supprimer</button></div></div>`
   ).join("") : '<div class="settings-item-meta">Aucune mission pour le moment.</div>';
 }
 function afterMissionChange() { runMissions(); saveData(data); renderSettingsMissions(); renderTasks(); renderHome(); }
