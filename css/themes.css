@@ -1,0 +1,22 @@
+/* bouton profil : enfants seulement */
+#profileBtn { display: none; }
+body.kid #profileBtn { display: inline-flex; }
+
+/* La Tanière : ciel rose, bois, gros boutons */
+body.theme-taniere {
+  --bg: #ffd9ea; --bg-card: #ffffff; --bg-panel: #fff4e2; --accent: #ff5d8f; --accent2: #7b4dff;
+  --danger: #c4183c; --text: #2a1650; --muted: #6a5a8c; --border: #2a1650;
+  background: linear-gradient(#ffd9ea 0 55%, #e9b98a) fixed; color: #2a1650;
+  font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+}
+body.theme-taniere header, body.theme-taniere .tabbar, body.theme-taniere .sheet-box { background: #fff4e2; color: #2a1650; border-color: #2a1650; }
+body.theme-taniere .card { background: #fff; color: #2a1650; border: 3px solid #2a1650; border-radius: 24px; box-shadow: 0 5px 0 #0003; }
+body.theme-taniere .btn { border: 2px solid #2a1650; border-radius: 20px; box-shadow: 0 4px 0 #2a1650; }
+body.theme-taniere .btn-primary { background: #ffd23f; color: #2a1650; }
+body.theme-taniere .btn-secondary { background: #fff; color: #2a1650; }
+
+/* éléments à fond sombre codé en dur */
+body.theme-taniere .item, body.theme-taniere .xp, body.theme-taniere .hero-box, body.theme-taniere tr,
+body.theme-taniere .fq-field, body.theme-taniere .toast { background: #fff4e2; color: #2a1650; border-color: #2a1650; }
+body.theme-taniere input, body.theme-taniere select, body.theme-taniere textarea { background: #fff; color: #2a1650; border-color: #2a1650; }
+body.theme-taniere .calendar-day { background: #fff4e2; color: #2a1650; border-color: #2a1650; }

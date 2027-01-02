@@ -172,6 +172,7 @@ function applyRole() {
   const p = isParent();
   document.body.classList.toggle("parent", p);
   document.body.classList.toggle("kid", !p);
+  FQTheme.apply();
   if (!p) document.getElementById("settingsOverlay").classList.remove("active");
   buildTabbar(); setTab(currentTab, true);
   runMissions();
